@@ -1,0 +1,78 @@
+import { rollDice, meetsRequirement } from "./dice";
+import type { GameAction, GameState, Landscape } from "./types";
+
+const home: Landscape = {
+  id: "home", name: "Kodu", kind: "home",
+  roads: { n: true, e: true, s: true, w: true },
+  requirement: {}, points: 0, evilMark: false, looted: true
+};
+const starters: Landscape[] = [
+  { id: "north", name: "Põhja mets", kind: "forest", roads: { n: false, e: true, s: true, w: false }, requirement: { uss: 1, oks: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
+  { id: "east", name: "Küla", kind: "village", roads: { n: false, e: false, s: true, w: true }, requirement: { rist: 1, silm: 1 }, points: 2, evilMark: true, looted: false, placeholder: true },
+  { id: "south", name: "Soo", kind: "swamp", roads: { n: true, e: false, s: false, w: true }, requirement: { oda: 1, oks: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
+  { id: "west", name: "Meeme", kind: "meeme", roads: { n: true, e: true, s: false, w: false }, requirement: {}, points: 0, evilMark: false, looted: true, placeholder: true }
+];
+export const initialState: GameState = {
+  players: [
+    { id: "p1", name: "Mängija 1", color: "#b64235", position: "home", eggs: 5, points: 0, eliminated: false },
+    { id: "p2", name: "Mängija 2", color: "#376caa", position: "home", eggs: 5, points: 0, eliminated: false }
+  ],
+  board: Object.fromEntries([home, ...starters].map(card => [card.id, card])),
+  turnIndex: 0, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
+  message: "Sinu käik. Vali ühendatud maastik, kuhu rännata.", round: 1
+};
+const current = (s: GameState) => s.players[s.turnIndex];
+const adjacent = (s: GameState, from: string, to: string) => {
+  const a = s.board[from], b = s.board[to];
+  if (!a || !b) return false;
+  const delta: Record<string, [keyof Landscape["roads"], keyof Landscape["roads"]]> = {
+    north: ["n", "s"], east: ["e", "w"], south: ["s", "n"], west: ["w", "e"]
+  };
+  return Object.entries(delta).some(([id, [out, into]]) => id === to && a.roads[out] && b.roads[into]);
+};
+export function reducer(state: GameState, action: GameAction): GameState {
+  const player = current(state);
+  switch (action.type) {
+    case "MOVE": {
+      if (state.phase !== "travel" || !adjacent(state, player.position, action.destination)) return state;
+      const target = state.board[action.destination];
+      const players = state.players.map(p => p.id === player.id ? { ...p, position: target.id } : p);
+      if (target.kind === "meeme") return { ...state, players, phase: "snatch", message: "Meeme! Erilise asukoha valik lisatakse pärast algreeglite täielikku kontrolli." };
+      if (target.looted) return { ...state, players, phase: "snatch", message: "See maastik on juba läbi käidud. Võta uus kaart." };
+      return { ...state, players, phase: "challenge", challengeTarget: target.id, dice: [], rerollsLeft: 2, message: `Maastiku ülesanne: ${target.name}. Veereta viit täringut.` };
+    }
+    case "ROLL":
+      if (state.phase !== "challenge" || state.dice.length) return state;
+      return { ...state, dice: rollDice(), message: "Täringud veeretatud. Soovi korral jäta sobivad sümbolid alles ja veereta teisi uuesti." };
+    case "REROLL": {
+      if (state.phase !== "challenge" || !state.dice.length || state.rerollsLeft <= 0) return state;
+      const valid = [...new Set(action.indexes)].filter(i => i >= 0 && i < 5);
+      const dice = [...state.dice];
+      const fresh = rollDice(valid.length);
+      valid.forEach((index, i) => { dice[index] = fresh[i]; });
+      return { ...state, dice, rerollsLeft: state.rerollsLeft - 1, message: "Uus vise tehtud." };
+    }
+    case "RESOLVE_CHALLENGE": {
+      if (state.phase !== "challenge" || !state.challengeTarget || !state.dice.length) return state;
+      const target = state.board[state.challengeTarget];
+      const success = meetsRequirement(state.dice, target.requirement);
+      if (success) {
+        const board = { ...state.board, [target.id]: { ...target, looted: true } };
+        const players = state.players.map(p => p.id === player.id ? { ...p, points: p.points + target.points } : p);
+        return { ...state, board, players, phase: "snatch", message: `Ülesanne õnnestus! Maastik annab ${target.points} punkti. Võta uus kaart.` };
+      }
+      const eggsLost = target.evilMark ? 1 : 0;
+      const players = state.players.map(p => p.id === player.id ? { ...p, position: "home", eggs: Math.max(0, p.eggs - eggsLost), eliminated: p.eggs - eggsLost <= 0 } : p);
+      return { ...state, players, phase: "snatch", message: `Ülesanne ebaõnnestus. Naased koju.${eggsLost ? " Kaotasid ühe öökullimuna." : ""} Võta siiski uus kaart.` };
+    }
+    case "END_SNATCH": {
+      if (state.phase !== "snatch") return state;
+      const next = state.players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
+      const wrapped = next < 0 ? state.players.findIndex(p => !p.eliminated) : next;
+      if (wrapped < 0) return { ...state, phase: "finished", message: "Kõik mängijad on mängust väljas." };
+      return { ...state, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0), message: `${state.players[wrapped].name}: sinu käik.` };
+    }
+    case "RESET": return initialState;
+    default: return state;
+  }
+}
