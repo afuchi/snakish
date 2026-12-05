@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { chooseStartingPlayer, countUssisona, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
+import { meetsRequirement } from "../src/engine/dice";
+import { initialState } from "../src/engine/game";
+import type { DieFace } from "../src/engine/types";
+
+const roll = (...faces: DieFace[]) => faces;
+
+describe("verified original setup rules", () => {
+  it.each([[2,5],[3,4],[4,3],[5,3]])("deals %i players %i owl eggs each", (players, eggs) => {
+    expect(startingEggCount(players)).toBe(eggs);
+  });
+  it("rejects player counts outside the printed 2–5 range", () => {
+    expect(() => startingEggCount(1)).toThrow(RangeError);
+    expect(() => startingEggCount(6)).toThrow(RangeError);
+  });
+  it("selects the player with the most Ussisõna symbols and requests a reroll on a tie", () => {
+    expect(countUssisona(roll("ussisona","ussisona","vibu","kilp","nui"))).toBe(2);
+    expect(chooseStartingPlayer([
+      roll("ussisona","vibu","nui","kilp","varesejalg"),
+      roll("ussisona","ussisona","nui","kilp","varesejalg")
+    ])).toBe(1);
+    expect(chooseStartingPlayer([
+      roll("ussisona","vibu","nui","kilp","varesejalg"),
+      roll("ussisona","vibu","nui","kilp","varesejalg")
+    ])).toBeNull();
+  });
+});
+
+describe("verified rune and encounter rules", () => {
+  it("allows two Muhu Mänd symbols to replace one missing symbol, not two", () => {
+    expect(meetsRequirement(roll("ussisona","muhu-mand","muhu-mand","kilp","nui"), { ussisona:1, varesejalg:1 })).toBe(true);
+    expect(meetsRequirement(roll("ussisona","muhu-mand","muhu-mand","kilp","nui"), { ussisona:1, varesejalg:2 })).toBe(false);
+  });
+  it("lets a one-use helper substitute a die symbol", () => {
+    const changed = substituteDieFace(roll("ussisona","vibu","nui","kilp","nui"), 4, "varesejalg");
+    expect(changed[4]).toBe("varesejalg");
+    expect(() => substituteDieFace(roll("ussisona"), 2, "kilp")).toThrow(RangeError);
+  });
+  it("resolves fighting and escaping against their separate printed requirements", () => {
+    const enemy = {
+      fightRequirement: { ussisona:2 },
+      escapeRequirement: { varesejalg:2 }
+    };
+    expect(resolveEnemyAttempt(roll("ussisona","ussisona","nui","kilp","vibu"), enemy, "fight")).toBe("victory");
+    expect(resolveEnemyAttempt(roll("varesejalg","varesejalg","nui","kilp","vibu"), enemy, "escape")).toBe("escaped");
+    expect(resolveEnemyAttempt(roll("vibu","vibu","nui","kilp","nui"), enemy, "fight")).toBe("lost");
+  });
+});
+
+describe("road-distance helper priority", () => {
+  it("measures connected landscape distance and excludes disconnected cards", () => {
+    const board = initialState.board;
+    expect(landscapeDistance(board, "home", "north")).toBe(1);
+    expect(landscapeDistance(board, "north", "south")).toBe(2);
+    expect(landscapeDistance(board, "home", "missing")).toBeNull();
+  });
+  it("returns all nearest eligible helpers without inventing a tie-break", () => {
+    const players = [
+      { id:"p1", name:"A", color:"red", position:"home", eggs:5, points:0, eliminated:false },
+      { id:"p2", name:"B", color:"blue", position:"north", eggs:5, points:0, eliminated:false },
+      { id:"p3", name:"C", color:"green", position:"east", eggs:5, points:0, eliminated:false }
+    ];
+    expect(nearestHelperCandidates(players, initialState.board, "p1", p => p.id !== "p3").map(p => p.id)).toEqual(["p2"]);
+  });
+});
