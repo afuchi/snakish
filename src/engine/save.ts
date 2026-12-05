@@ -36,6 +36,8 @@ export function parseGameSave(source: string): GameState | null {
       !value.openingLandscapeCardIds.every(id => typeof id === "string") ||
       !isRecord(value.board) || !isRecord(value.cardLedger)) return null;
 
+  if (!isRecord(value.cardLedger)) return null;
+  if (!isRecord(value.cardLedger.pointsCards)) value.cardLedger.pointsCards = {};
   try {
     assertLedgerIntegrity(value.cardLedger as never);
   } catch { return null; }
