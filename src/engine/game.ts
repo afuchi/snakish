@@ -52,9 +52,17 @@ export function reducer(state: GameState, action: GameAction): GameState {
       if (state.phase !== "travel" || !adjacent(state, player.position, action.destination)) return state;
       const target = state.board[action.destination];
       const players = state.players.map(p => p.id === player.id ? { ...p, position: target.id } : p);
-      if (target.kind === "meeme") return { ...state, players, phase: "snatch", message: "Meeme! Erilise asukoha valik lisatakse pärast algreeglite täielikku kontrolli." };
-      if (target.looted) return { ...state, players, phase: "snatch", message: "See maastik on juba läbi käidud. Võta uus kaart." };
+      if (target.kind === "meeme") return { ...state, players, phase: "meeme", challengeTarget: null, dice: [], message: "Meeme! Tõsta oma nupp ükskõik millisele muule mänguvälja kaardile." };
+      if (target.looted) return { ...state, players, phase: "snatch", message: "See maastik on juba rüüstatud. Siin pole ülesannet." };
       return { ...state, players, phase: "challenge", challengeTarget: target.id, dice: [], rerollsLeft: 2, message: `Maastiku ülesanne: ${target.name}. Veereta viit täringut.` };
+    }
+    case "MEEME_MOVE": {
+      if (state.phase !== "meeme" || !state.board[action.destination] ||
+          action.destination === player.position || state.board[action.destination].kind === "meeme") return state;
+      const destination = state.board[action.destination];
+      const players = state.players.map(p => p.id === player.id ? { ...p, position: destination.id } : p);
+      if (destination.looted) return { ...state, players, phase: "snatch", message: `Liikusid Meeme abil asukohta: ${destination.name}. Rüüstatud maastikul pole ülesannet.` };
+      return { ...state, players, phase: "challenge", challengeTarget: destination.id, dice: [], rerollsLeft: 2, message: `Liikusid Meeme abil asukohta: ${destination.name}. Täida selle ülesanne!` };
     }
     case "ROLL":
       if (state.phase !== "challenge" || state.dice.length) return state;
