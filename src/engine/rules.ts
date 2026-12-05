@@ -23,15 +23,26 @@ export function countUssisona(roll: DieFace[]): number {
   return roll.filter(face => face === "ussisona").length;
 }
 
+/** Resolves one starting-player roll round for the supplied player indexes only. */
+export function resolveStartingPlayerRound(
+  rolls: DieFace[][],
+  candidateIndexes: number[]
+): { winner: number | null; tiedIndexes: number[] } {
+  if (candidateIndexes.length < 2 || new Set(candidateIndexes).size !== candidateIndexes.length ||
+      candidateIndexes.some(index => !Number.isInteger(index) || index < 0 || index >= rolls.length) ||
+      rolls.some(roll => roll.length !== 5)) {
+    throw new RangeError("Each candidate must have one complete five-die roll.");
+  }
+  const scores = candidateIndexes.map(index => countUssisona(rolls[index]));
+  const high = Math.max(...scores);
+  const tiedIndexes = candidateIndexes.filter((_, index) => scores[index] === high);
+  return { winner: tiedIndexes.length === 1 ? tiedIndexes[0] : null, tiedIndexes };
+}
+
 /** Returns the sole starting player, or null when the highest roll is tied. */
 export function chooseStartingPlayer(rolls: DieFace[][]): number | null {
-  if (rolls.length < 2 || rolls.some(roll => roll.length !== 5)) {
-    throw new RangeError("Each player must roll all five dice.");
-  }
-  const scores = rolls.map(countUssisona);
-  const high = Math.max(...scores);
-  const winners = scores.flatMap((score, index) => score === high ? [index] : []);
-  return winners.length === 1 ? winners[0] : null;
+  const result = resolveStartingPlayerRound(rolls, rolls.map((_, index) => index));
+  return result.winner;
 }
 
 /** A helper substitutes one die result with its printed symbol for one use. */
