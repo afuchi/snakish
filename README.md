@@ -28,6 +28,7 @@ npm test
 - Base-game component manifest (80 cards) and a setup-deal routine following the printed order: owl eggs, Kodu, first four landscapes, then shuffle the remaining deck.
 - Physical card ledger with explicit New Cards, Used Cards, board, player-inventory and removed zones; immutable draw, claim, use and discard operations; and a zone-integrity invariant.
 - Opening-session builder that combines the printed setup deal, all 80 identity-only placeholder cards, the four opening landscape slots, Kodu and each player's dealt eggs.
+- Downloadable 80-card JSON transcription template and strict import/export utilities that preserve physical card IDs and reject incomplete or mismatched verified data.
 - Shared coordinate-based board graph for movement, helper distance and UI destination highlights; validated 2–5 player game-state factory.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
 - A small placeholder board with road-aware movement, including returning to Kodu.
@@ -51,7 +52,7 @@ The following work remains before the prototype can be called rules-accurate:
 9. Add automated rule tests and compare them against physical play.
 10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
 
-Card transcription uses a typed catalogue with separate schemas for landscapes, enemies, helpers, owl eggs and Kodu. A card is not playable merely because a placeholder exists: verified cards must pass the catalogue validator, and missing printed details are reported rather than guessed.
+Card transcription uses a typed catalogue with separate schemas for landscapes, enemies, helpers, owl eggs and Kodu. The card library includes a download link for `public/card-catalog-template.json`, containing all 80 physical card IDs. Fill that JSON template from the scans while preserving every ID and type, then pass it through `parseCardCatalogImport` in `src/data/cardCatalogIO.ts`. The importer rejects missing/duplicate/unknown IDs, type substitutions and incomplete verified cards. A card is not playable merely because a placeholder exists: verified cards must pass the catalogue validator, and missing printed details are reported rather than guessed.
 
 The card ledger deliberately does not invent card effects or board-placement rules. Those are data-driven additions once the physical cards and rulebook details are scanned and transcribed.
 
