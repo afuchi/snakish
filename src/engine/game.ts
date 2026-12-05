@@ -89,8 +89,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
         const players = state.players.map(p => p.id === player.id
           ? { ...p, points: p.points + (target.placeholder ? 0 : target.points) }
           : p);
-        if (!replacement.ok) {
-          return { ...state, cardLedger: claimed.ledger, board, players, phase: "finished",
+        if (!replacement.ok || replacement.ledger.newCards.length === 0) {
+          return { ...state, cardLedger: replacement.ok ? replacement.ledger : claimed.ledger, board, players, phase: "finished",
             message: "Uute Kaartide pakk sai tühjaks. Mäng lõppes; loendage kõigi mängijate punktid." };
         }
         return { ...state, cardLedger: replacement.ledger, board, players, phase: "snatch",
@@ -131,6 +131,10 @@ export function reducer(state: GameState, action: GameAction): GameState {
         const players = state.players.map(p => p.id === player.id && draw.card.kind === "owl-egg"
           ? { ...p, eggs: p.eggs + 1, eliminated: false }
           : p);
+        if (claimed.ledger.newCards.length === 0) {
+          return { ...state, cardLedger: claimed.ledger, players, phase: "finished", pendingCardId: null,
+            message: "Rabamisel võeti Uute Kaartide paki viimane kaart. Mäng lõppes; loendage kõigi mängijate punktid." };
+        }
         const next = players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
         const wrapped = next < 0 ? players.findIndex(p => !p.eliminated) : next;
         if (wrapped < 0) return { ...state, cardLedger: claimed.ledger, players, phase: "finished", message: "Kõik mängijad on mängust väljas." };
@@ -141,7 +145,9 @@ export function reducer(state: GameState, action: GameAction): GameState {
             : `${player.name} sai rabamisel abilise. ${players[wrapped].name}: sinu käik.` };
       }
       return { ...state, cardLedger: draw.ledger, pendingCardId: draw.card.id, phase: "pending-card",
-        message: draw.card.kind === "enemy"
+        message: draw.ledger.newCards.length === 0
+          ? "See oli Uute Kaartide paki viimane kaart. Selle täpne lahendamine vajab kaardi skanni; seejärel lõpeb mäng."
+          : draw.card.kind === "enemy"
           ? "Rabamisel tuli vaenlasekaart. Selle võitlus- ja põgenemisnõuded tuleb füüsiliselt kaardilt üle kanda."
           : draw.card.kind === "landscape"
             ? "Rabamisel tuli maastikukaart. Selle teed ja ülesanne tuleb füüsiliselt kaardilt üle kanda."
