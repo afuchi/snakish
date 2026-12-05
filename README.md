@@ -27,6 +27,7 @@ npm test
 - Pure rule helpers for one-use helper substitutions, enemy fight/escape checks and road-distance helper priority.
 - Base-game component manifest (80 cards) and a setup-deal routine following the printed order: owl eggs, Kodu, first four landscapes, then shuffle the remaining deck.
 - Physical card ledger with explicit New Cards, Used Cards, board, player-inventory and removed zones; immutable draw, claim, use and discard operations; and a zone-integrity invariant.
+- Opening-session builder that combines the printed setup deal, all 80 identity-only placeholder cards, the four opening landscape slots, Kodu and each player's dealt eggs.
 - Shared coordinate-based board graph for movement, helper distance and UI destination highlights; validated 2–5 player game-state factory.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
 - A small placeholder board with road-aware movement, including returning to Kodu.
