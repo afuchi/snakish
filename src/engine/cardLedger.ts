@@ -5,6 +5,7 @@ export type CardZone =
   | { kind: "used-cards" }
   | { kind: "board"; landscapeId: string }
   | { kind: "player"; playerId: string }
+  | { kind: "points"; playerId: string }
   | { kind: "removed" };
 
 export interface CardInstance extends SetupDeckCard {
@@ -18,6 +19,7 @@ export interface CardLedger {
   usedCards: string[];
   boardCards: Record<string, string>;
   playerCards: Record<string, string[]>;
+  pointsCards: Record<string, string[]>;
   removedCards: string[];
 }
 
@@ -66,6 +68,7 @@ export function createCardLedger(
     usedCards: [],
     boardCards: { ...openingBoard },
     playerCards: Object.fromEntries(Object.entries(dealt).map(([id, ids]) => [id, [...ids]])),
+    pointsCards: {},
     removedCards: []
   };
 }
@@ -92,6 +95,17 @@ export function claimBoardCard(ledger: CardLedger, landscapeId: string, playerId
   delete boardCards[landscapeId];
   const playerCards = { ...ledger.playerCards, [playerId]: [...(ledger.playerCards[playerId] ?? []), cardId] };
   const next = withZone({ ...ledger, boardCards, playerCards }, cardId, { kind: "player", playerId });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
+}
+
+/** Moves a conquered landscape or enemy into its owner's scoring pile. */
+export function claimBoardCardForPoints(ledger: CardLedger, landscapeId: string, playerId: string): LedgerResult {
+  const cardId = ledger.boardCards[landscapeId];
+  if (!cardId) return { ok: false, ledger, reason: "There is no card in that board slot." };
+  const boardCards = { ...ledger.boardCards };
+  delete boardCards[landscapeId];
+  const pointsCards = { ...ledger.pointsCards, [playerId]: [...(ledger.pointsCards[playerId] ?? []), cardId] };
+  const next = withZone({ ...ledger, boardCards, pointsCards }, cardId, { kind: "points", playerId });
   return { ok: true, ledger: next, card: next.cards[cardId] };
 }
 
@@ -135,6 +149,7 @@ export function assertLedgerIntegrity(ledger: CardLedger): true {
     ...ledger.usedCards,
     ...Object.values(ledger.boardCards),
     ...Object.values(ledger.playerCards).flat(),
+    ...Object.values(ledger.pointsCards).flat(),
     ...ledger.removedCards
   ];
   const cardIds = Object.keys(ledger.cards);
@@ -148,7 +163,8 @@ export function assertLedgerIntegrity(ledger: CardLedger): true {
       (card.zone.kind === "used-cards" && ledger.usedCards.includes(id)) ||
       (card.zone.kind === "removed" && ledger.removedCards.includes(id)) ||
       (card.zone.kind === "board" && ledger.boardCards[card.zone.landscapeId] === id) ||
-      (card.zone.kind === "player" && (ledger.playerCards[card.zone.playerId] ?? []).includes(id));
+      (card.zone.kind === "player" && (ledger.playerCards[card.zone.playerId] ?? []).includes(id)) ||
+      (card.zone.kind === "points" && (ledger.pointsCards[card.zone.playerId] ?? []).includes(id));
     if (!valid) throw new Error(`Card ledger zone mismatch for ${id}.`);
   }
   return true;
