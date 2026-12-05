@@ -117,3 +117,22 @@ describe("turn action validation", () => {
     expect(reducer(rolled, { type:"REROLL", indexes:[-1, 8] })).toBe(rolled);
   });
 });
+
+describe("Meeme movement", () => {
+  it("allows a player on Meeme to move to any other board card", () => {
+    const onMeeme = reducer(initialState, { type:"MOVE", destination:"west" });
+    expect(onMeeme.phase).toBe("meeme");
+    expect(onMeeme.players[0].position).toBe("west");
+
+    const moved = reducer(onMeeme, { type:"MEEME_MOVE", destination:"east" });
+    expect(moved.players[0].position).toBe("east");
+    expect(moved.phase).toBe("challenge");
+    expect(moved.challengeTarget).toBe("east");
+  });
+
+  it("rejects Meeme moves to itself or unknown cards", () => {
+    const onMeeme = reducer(initialState, { type:"MOVE", destination:"west" });
+    expect(reducer(onMeeme, { type:"MEEME_MOVE", destination:"west" })).toBe(onMeeme);
+    expect(reducer(onMeeme, { type:"MEEME_MOVE", destination:"missing" })).toBe(onMeeme);
+  });
+});
