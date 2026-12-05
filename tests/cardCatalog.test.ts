@@ -28,6 +28,19 @@ describe("transcribed card catalogue", () => {
     expect(result.errors[0]).toContain("escapeRequirement");
   });
 
+  it("rejects malformed printed fields instead of crashing or accepting them", () => {
+    const result = validateCardCatalog([{
+      id:"landscape-bad", kind:"landscape", name:42 as unknown as string, verified:true,
+      roads:{n:true,e:false,s:true,w:false}, requirement:{unknownRune:1} as never,
+      points:-1, evilMark:"yes" as unknown as boolean
+    }]);
+    expect(result.valid).toBe(false);
+    expect(result.errors.some(error=>error.includes("invalid name text"))).toBe(true);
+    expect(result.errors.some(error=>error.includes("invalid die requirements"))).toBe(true);
+    expect(result.errors.some(error=>error.includes("invalid points"))).toBe(true);
+    expect(result.errors.some(error=>error.includes("invalid evilMark"))).toBe(true);
+  });
+
   it("rejects duplicate physical card IDs", () => {
     const result = validateCardCatalog([
       { id:"helper-001", kind:"helper", name:"A", effectText:"Exact scanned effect", verified:true },
