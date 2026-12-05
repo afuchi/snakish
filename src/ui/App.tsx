@@ -5,6 +5,7 @@ import { DIE_FACES, type DieFace } from "../engine/types";
 import { startingEggCount } from "../engine/rules";
 import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
+import CardLibraryPanel from "./CardLibraryPanel";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
@@ -14,6 +15,7 @@ export default function App() {
   const [started, setStarted] = useState(false);
   const [playerNames, setPlayerNames] = useState(["Mängija 1", "Mängija 2"]);
   const [startingPlayerIndex, setStartingPlayerIndex] = useState(0);
+  const [showCardLibrary, setShowCardLibrary] = useState(false);
   const player = game.players[game.turnIndex];
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const reachable = useMemo(() => connectedLandscapeIds(game.board, player.position).map(id => game.board[id]), [game.board, player.position]);
@@ -58,9 +60,10 @@ export default function App() {
         <section className="paper-card"><span className="eyebrow">MÄNGIJAD</span>{game.players.map(p=><div className="player-row" key={p.id}><i style={{background:p.color}}/><strong>{p.name}</strong><span>🥚 {p.eggs}</span><span>★ {p.points}</span>{p.eliminated && <small>Väljas</small>}</div>)}</section>
         <section className="paper-card"><span className="eyebrow">PUNKTITABEL</span>{scoreTable(game.players).map((entry,index)=><div className="score-row" key={entry.playerId}><span>{index+1}.</span><strong>{entry.name}</strong><b>{entry.points} ★</b><small>{entry.eliminated?"Väljas":entry.eggsRemaining+" muna"}</small></div>)}</section>
         <section className="paper-card"><span className="eyebrow">AKTIIVSE MÄNGIJA KAARDID</span><div className="inventory-list">{playerInventory(game.cardLedger,player.id).map(card=><div className="inventory-card" key={card.cardId}><strong>{card.kind==="owl-egg"?"Öökullimuna":card.kind==="helper"?"Abiline":card.kind==="enemy"?"Vaenlane":card.kind}</strong><small>{card.cardId}</small><span>{card.placeholder?"Skannimata":card.used?"Kasutatud":"Kasutamata"}</span></div>)}</div>{!playerInventory(game.cardLedger,player.id).length&&<p className="subtle">Sellel mängijal pole hetkel kaarte käes.</p>}</section>
-        <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p></section>
+        <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p><button className="full" onClick={()=>setShowCardLibrary(true)}>Ava kogu kaardikogu →</button></section>
       </aside>
     </div>
+    {showCardLibrary && <CardLibraryPanel ledger={game.cardLedger} onClose={()=>setShowCardLibrary(false)}/>}
     <footer><span>Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
   </main>;
 }
