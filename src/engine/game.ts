@@ -3,6 +3,7 @@ import type { GameAction, GameState, Landscape, Player } from "./types";
 import { startingEggCount } from "./rules";
 import { canTravelBetween } from "./board";
 import { createOpeningSession } from "./session";
+import { claimBoardCardForPoints, claimRevealedCard, discardPlayerCard, drawToBoard, revealTopCard } from "./cardLedger";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -37,7 +38,7 @@ export function createGameState(names: string[], startingPlayerIndex = 0): GameS
   homeCardId: session.homeCardId,
   openingLandscapeCardIds: session.openingLandscapeCardIds,
   board: Object.fromEntries([home, ...starters].map(card => [card.id, { ...card, roads: { ...card.roads }, requirement: { ...card.requirement }, position: card.position ? { ...card.position } : undefined }])),
-  turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
+  turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, pendingCardId: null,
   message: `${players[startingPlayerIndex].name}: sinu käik. Vali ühendatud maastik.`, round: 1
   };
 }
@@ -81,20 +82,62 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const target = state.board[state.challengeTarget];
       const success = meetsRequirement(state.dice, target.requirement);
       if (success) {
+        const claimed = claimBoardCardForPoints(state.cardLedger, target.id, player.id);
+        if (!claimed.ok) return state;
+        const replacement = drawToBoard(claimed.ledger, target.id);
         const board = { ...state.board, [target.id]: { ...target, looted: true } };
-        const players = state.players.map(p => p.id === player.id ? { ...p, points: p.points + target.points } : p);
-        return { ...state, board, players, phase: "snatch", message: `Ülesanne õnnestus! Maastik annab ${target.points} punkti. Võta uus kaart.` };
+        const players = state.players.map(p => p.id === player.id
+          ? { ...p, points: p.points + (target.placeholder ? 0 : target.points) }
+          : p);
+        if (!replacement.ok) {
+          return { ...state, cardLedger: claimed.ledger, board, players, phase: "finished",
+            message: "Uute Kaartide pakk sai tühjaks. Mäng lõppes; loendage kõigi mängijate punktid." };
+        }
+        return { ...state, cardLedger: replacement.ledger, board, players, phase: "snatch",
+          message: target.placeholder
+            ? "Ülesanne õnnestus! Maastik on punktikaardiks võetud. Selle punktiväärtus selgub pärast kaardi skannimist. Jätka rabamisega."
+            : `Ülesanne õnnestus! Maastik annab ${target.points} punkti. Jätka rabamisega.` };
       }
       const eggsLost = target.evilMark ? 1 : 0;
-      const players = state.players.map(p => p.id === player.id ? { ...p, position: "home", eggs: Math.max(0, p.eggs - eggsLost), eliminated: p.eggs - eggsLost <= 0 } : p);
-      return { ...state, players, phase: "snatch", message: `Ülesanne ebaõnnestus. Naased koju.${eggsLost ? " Kaotasid ühe öökullimuna." : ""} Võta siiski uus kaart.` };
+      let cardLedger = state.cardLedger;
+      if (eggsLost) {
+        const eggId = (cardLedger.playerCards[player.id] ?? []).find(id => cardLedger.cards[id]?.kind === "owl-egg");
+        if (eggId) {
+          const discarded = discardPlayerCard(cardLedger, eggId, player.id);
+          if (discarded.ok) cardLedger = discarded.ledger;
+        }
+      }
+      const players = state.players.map(p => p.id === player.id
+        ? { ...p, position: "home", eggs: Math.max(0, p.eggs - eggsLost), eliminated: p.eggs - eggsLost <= 0 }
+        : p);
+      return { ...state, cardLedger, players, phase: "snatch",
+        message: `Ülesanne ebaõnnestus. Naased koju.${eggsLost ? " Kaotasid ühe öökullimuna." : ""} Jätka rabamisega.` };
     }
     case "END_SNATCH": {
       if (state.phase !== "snatch") return state;
-      const next = state.players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
-      const wrapped = next < 0 ? state.players.findIndex(p => !p.eliminated) : next;
-      if (wrapped < 0) return { ...state, phase: "finished", message: "Kõik mängijad on mängust väljas." };
-      return { ...state, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0), message: `${state.players[wrapped].name}: sinu käik.` };
+      const draw = revealTopCard(state.cardLedger);
+      if (!draw.ok) return { ...state, phase: "finished", message: "Uute Kaartide pakk sai tühjaks. Mäng lõppes; loendage kõigi mängijate punktid." };
+      if (draw.card.kind === "owl-egg" || draw.card.kind === "helper") {
+        const claimed = claimRevealedCard(draw.ledger, draw.card.id, player.id);
+        if (!claimed.ok) return state;
+        const players = state.players.map(p => p.id === player.id && draw.card.kind === "owl-egg"
+          ? { ...p, eggs: p.eggs + 1, eliminated: false }
+          : p);
+        const next = players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
+        const wrapped = next < 0 ? players.findIndex(p => !p.eliminated) : next;
+        if (wrapped < 0) return { ...state, cardLedger: claimed.ledger, players, phase: "finished", message: "Kõik mängijad on mängust väljas." };
+        return { ...state, cardLedger: claimed.ledger, players, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2,
+          challengeTarget: null, pendingCardId: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
+          message: draw.card.kind === "owl-egg"
+            ? `${player.name} sai rabamisel öökullimuna juurde. ${players[wrapped].name}: sinu käik.`
+            : `${player.name} sai rabamisel abilise. ${players[wrapped].name}: sinu käik.` };
+      }
+      return { ...state, cardLedger: draw.ledger, pendingCardId: draw.card.id, phase: "pending-card",
+        message: draw.card.kind === "enemy"
+          ? "Rabamisel tuli vaenlasekaart. Selle võitlus- ja põgenemisnõuded tuleb füüsiliselt kaardilt üle kanda."
+          : draw.card.kind === "landscape"
+            ? "Rabamisel tuli maastikukaart. Selle teed ja ülesanne tuleb füüsiliselt kaardilt üle kanda."
+            : "Rabamisel tuli tundmatu kaart. Kontrolli selle füüsilist tüüpi enne jätkamist." };
     }
     case "RESET": return createGameState(state.players.map(p => p.name));
     case "NEW_GAME": return createGameState(action.names, action.startingPlayerIndex);
