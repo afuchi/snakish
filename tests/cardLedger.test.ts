@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertLedgerIntegrity, claimBoardCard, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed } from "../src/engine/cardLedger";
+import { assertLedgerIntegrity, claimBoardCard, claimBoardCardForPoints, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed } from "../src/engine/cardLedger";
 import type { SetupDeckCard } from "../src/engine/setup";
 
 const deck: SetupDeckCard[] = [
@@ -34,6 +34,17 @@ describe("physical card ledger", () => {
     expect(claim.ok).toBe(true);
     if (!claim.ok) return;
     expect(claim.ledger.playerCards.p1).toEqual(["land-a"]);
+    expect(assertLedgerIntegrity(claim.ledger)).toBe(true);
+  });
+
+  it("moves a conquered board card into the separate points pile", () => {
+    const start = createCardLedger(deck, { north: "land-a" });
+    const claim = claimBoardCardForPoints(start, "north", "p1");
+    expect(claim.ok).toBe(true);
+    if (!claim.ok) return;
+    expect(claim.ledger.pointsCards.p1).toEqual(["land-a"]);
+    expect(claim.ledger.playerCards.p1).toBeUndefined();
+    expect(claim.card.zone).toEqual({ kind: "points", playerId: "p1" });
     expect(assertLedgerIntegrity(claim.ledger)).toBe(true);
   });
 
