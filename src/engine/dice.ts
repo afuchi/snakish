@@ -8,9 +8,9 @@ export function meetsRequirement(roll: DieFace[], requirement: Partial<Record<Di
   const counts = Object.fromEntries(DIE_FACES.map(face => [face, roll.filter(die => die === face).length])) as Record<DieFace, number>;
   let missing = 0;
   for (const [face, needed] of Object.entries(requirement) as [DieFace, number][]) {
-    if (face === "muhu-mänd") continue;
+    if (face === "muhu-mand") continue;
     missing += Math.max(0, needed - counts[face]);
   }
-  const mänd = counts["muhu-mänd"];
+  const mänd = counts["muhu-mand"];
   return missing <= Math.floor(mänd / 2);
 }
