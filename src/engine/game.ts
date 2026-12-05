@@ -82,7 +82,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       if (wrapped < 0) return { ...state, phase: "finished", message: "Kõik mängijad on mängust väljas." };
       return { ...state, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0), message: `${state.players[wrapped].name}: sinu käik.` };
     }
-    case "RESET": return initialState;
+    case "RESET": return createGameState(state.players.map(p => p.name));
     default: return state;
   }
 }
