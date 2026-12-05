@@ -25,10 +25,17 @@ const current = (s: GameState) => s.players[s.turnIndex];
 const adjacent = (s: GameState, from: string, to: string) => {
   const a = s.board[from], b = s.board[to];
   if (!a || !b) return false;
-  const delta: Record<string, [keyof Landscape["roads"], keyof Landscape["roads"]]> = {
-    north: ["n", "s"], east: ["e", "w"], south: ["s", "n"], west: ["w", "e"]
+  const positions: Record<string, [number, number]> = {
+    home: [0, 0], north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0]
   };
-  return Object.entries(delta).some(([id, [out, into]]) => id === to && a.roads[out] && b.roads[into]);
+  const directions = {
+    "0,-1": ["n", "s"], "1,0": ["e", "w"], "0,1": ["s", "n"], "-1,0": ["w", "e"]
+  } as const;
+  const fromPos = positions[from], toPos = positions[to];
+  if (!fromPos || !toPos) return false;
+  const delta = `${toPos[0] - fromPos[0]},${toPos[1] - fromPos[1]}` as keyof typeof directions;
+  const road = directions[delta];
+  return !!road && a.roads[road[0]] && b.roads[road[1]];
 };
 export function reducer(state: GameState, action: GameAction): GameState {
   const player = current(state);
