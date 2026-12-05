@@ -33,7 +33,7 @@ export interface GameState {
   players: Player[];
   board: Record<string, Landscape>;
   turnIndex: number;
-  phase: "travel" | "challenge" | "snatch" | "finished";
+  phase: "travel" | "challenge" | "snatch" | "meeme" | "finished";
   dice: DieFace[];
   rerollsLeft: number;
   challengeTarget: string | null;
@@ -42,6 +42,7 @@ export interface GameState {
 }
 export type GameAction =
   | { type: "MOVE"; destination: string }
+  | { type: "MEEME_MOVE"; destination: string }
   | { type: "ROLL" }
   | { type: "REROLL"; indexes: number[] }
   | { type: "RESOLVE_CHALLENGE" }
