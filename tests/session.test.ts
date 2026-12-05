@@ -16,6 +16,7 @@ describe("opening game session", () => {
     expect(session.ledger.playerCards.p2).toHaveLength(4);
     expect(session.ledger.playerCards.p3).toHaveLength(4);
     expect(session.ledger.boardCards.home).toBe(session.homeCardId);
+    expect(["north","east","south","west"].every(slot=>!!session.ledger.boardCards[slot])).toBe(true);
     expect(session.openingLandscapeCardIds).toHaveLength(4);
     expect(Object.keys(session.ledger.boardCards)).toHaveLength(5);
     expect(session.ledger.newCards).toHaveLength(80 - 12 - 5);
