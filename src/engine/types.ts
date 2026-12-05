@@ -8,6 +8,7 @@ export interface Landscape {
   name: string;
   kind: LandscapeKind;
   roads: { n: boolean; e: boolean; s: boolean; w: boolean };
+  position?: { x: number; y: number };
   requirement: Partial<Record<DieFace, number>>;
   points: number;
   evilMark: boolean;
