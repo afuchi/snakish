@@ -33,10 +33,11 @@ export interface GameState {
   players: Player[];
   board: Record<string, Landscape>;
   turnIndex: number;
-  phase: "travel" | "challenge" | "snatch" | "meeme" | "finished";
+  phase: "travel" | "challenge" | "snatch" | "meeme" | "pending-card" | "finished";
   dice: DieFace[];
   rerollsLeft: number;
   challengeTarget: string | null;
+  pendingCardId: string | null;
   message: string;
   round: number;
 }
