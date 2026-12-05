@@ -1,4 +1,4 @@
-import { useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
 import { DIE_FACES, type DieFace } from "../engine/types";
@@ -7,14 +7,29 @@ import { countUssisona } from "../engine/rules";
 import { startingEggCount } from "../engine/rules";
 import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
+import type { GameState } from "../engine/types";
 import CardLibraryPanel from "./CardLibraryPanel";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
 export default function App() {
-  const [game, dispatch] = useReducer(reducer, initialState);
+  const [game, dispatch] = useReducer(reducer, initialState, () => {
+    try {
+      const saved = localStorage.getItem("snakish-save-v1");
+      return saved ? JSON.parse(saved) as GameState : initialState;
+    } catch { return initialState; }
+  });
   const [selected, setSelected] = useState<number[]>([]);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(() => {
+    try { return localStorage.getItem("snakish-save-v1") !== null; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    try {
+      if (started) localStorage.setItem("snakish-save-v1", JSON.stringify(game));
+      else localStorage.removeItem("snakish-save-v1");
+    } catch { /* Storage can be disabled or full; gameplay remains available. */ }
+  }, [game, started]);
   const [playerNames, setPlayerNames] = useState(["Mängija 1", "Mängija 2"]);
   const [startingPlayerIndex, setStartingPlayerIndex] = useState<number | null>(null);
   const [startingRolls, setStartingRolls] = useState<DieFace[][]>([]);
@@ -91,7 +106,7 @@ export default function App() {
       </aside>
     </div>
     {showCardLibrary && <CardLibraryPanel ledger={game.cardLedger} onClose={()=>setShowCardLibrary(false)}/>}
-    <footer><span>Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
+    <footer><span>Automaatne salvestus selles brauseris · Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
   </main>;
 }
 function LandscapeCard({card,players}:{card:any;players:any[]}) {
