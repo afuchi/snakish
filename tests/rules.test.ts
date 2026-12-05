@@ -106,3 +106,14 @@ describe("road-distance helper priority", () => {
     expect(nearestHelperCandidates(players, initialState.board, "p1", p => p.id !== "p3").map(p => p.id)).toEqual(["p2"]);
   });
 });
+
+describe("turn action validation", () => {
+  it("does not consume a reroll when no valid dice are selected", () => {
+    const moved = reducer(initialState, { type:"MOVE", destination:"north" });
+    const rolled = reducer(moved, { type:"ROLL" });
+    expect(rolled.phase).toBe("challenge");
+    expect(rolled.dice).toHaveLength(5);
+    expect(reducer(rolled, { type:"REROLL", indexes:[] })).toBe(rolled);
+    expect(reducer(rolled, { type:"REROLL", indexes:[-1, 8] })).toBe(rolled);
+  });
+});
