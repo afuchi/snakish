@@ -43,6 +43,7 @@ export function applyRoomCommand(snapshot:RoomSnapshot,command:PlayerCommand,see
   if(command.expectedRevision!==snapshot.revision)return reject("stale-revision");
   if(!snapshot.members.some(member=>member.playerId===command.playerId))return reject("not-a-room-member");
   const active=snapshot.state.players[snapshot.state.turnIndex];
+  if((command.action.type==="NEW_GAME"||command.action.type==="RESET")&&command.playerId!==snapshot.hostPlayerId)return reject("not-your-turn");
   if(command.action.type!=="NEW_GAME"&&command.action.type!=="RESET"&&active?.id!==command.playerId)return reject("not-your-turn");
   try{
     const nextState=reducer(snapshot.state,command.action);
@@ -58,4 +59,37 @@ export function setMemberConnection(snapshot:RoomSnapshot,playerId:string,connec
 
 export function reconnectSnapshot(snapshot:RoomSnapshot,playerId:string,connectionId:string,now=Date.now()):RoomSnapshot {
   return setMemberConnection(snapshot,playerId,connectionId,true,now);
+}
+
+export interface RoomTransport {
+  send(command:PlayerCommand):void;
+  subscribe(listener:(snapshot:RoomSnapshot)=>void):()=>void;
+  close():void;
+}
+
+/** Transport-neutral client adapter. The server remains authoritative; clients only submit commands and consume snapshots. */
+export class RoomClient {
+  private unsubscribe: (()=>void)|null=null;
+  private snapshot: RoomSnapshot|null=null;
+  constructor(private readonly transport:RoomTransport,private readonly onSnapshot:(snapshot:RoomSnapshot)=>void) {}
+  connect():void {
+    if(this.unsubscribe)return;
+    this.unsubscribe=this.transport.subscribe(snapshot=>{
+      if(snapshot.protocolVersion!==MULTIPLAYER_PROTOCOL_VERSION)return;
+      if(this.snapshot&&snapshot.revision<this.snapshot.revision)return;
+      this.snapshot=snapshot;
+      this.onSnapshot(snapshot);
+    });
+  }
+  submit(command:PlayerCommand):boolean {
+    if(!this.snapshot||command.expectedRevision!==this.snapshot.revision)return false;
+    this.transport.send(command);
+    return true;
+  }
+  currentSnapshot():RoomSnapshot|null { return this.snapshot; }
+  disconnect():void {
+    this.unsubscribe?.();
+    this.unsubscribe=null;
+    this.transport.close();
+  }
 }
