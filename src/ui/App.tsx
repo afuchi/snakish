@@ -2,8 +2,8 @@ import { useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
 import { DIE_FACES, type DieFace } from "../engine/types";
 
-const faceLabel: Record<DieFace, string> = { uss: "Uss", rist: "Rist", oda: "Oda", silm: "Silm", oks: "Oks", "muhu-mänd": "Mänd" };
-const faceGlyph: Record<DieFace, string> = { uss: "ϟ", rist: "✣", oda: "➶", silm: "◉", oks: "Y", "muhu-mänd": "✳" };
+const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
+const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
 export default function App() {
   const [game, dispatch] = useReducer(reducer, initialState);
   const [selected, setSelected] = useState<number[]>([]);
@@ -24,7 +24,7 @@ export default function App() {
   const rollCounts = Object.fromEntries(DIE_FACES.map(face => [face, game.dice.filter(d => d === face).length]));
   const toggle = (i: number) => setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
   return <main className="shell">
-    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.1</span></header>
+    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisonaisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.1</span></header>
     <section className="status-row"><div><span className="eyebrow">KÄIK</span><strong>{game.round}</strong></div><div><span className="eyebrow">MÄNGIJA</span><strong style={{ color: player.color }}>{player.name}</strong></div><div><span className="eyebrow">FAAS</span><strong>{({travel:"Rändamine",challenge:"Ülesanne",snatch:"Rabamine",finished:"Lõppenud"})[game.phase]}</strong></div></section>
     <div className="layout">
       <section className="board-panel"><div className="section-heading"><div><span className="eyebrow">MAASTIK</span><h2>Rännutee</h2></div><span className="subtle">Ajutine kaart · kohandub skannitud kaartidega</span></div>
