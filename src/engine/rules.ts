@@ -54,8 +54,14 @@ export function resolveEnemyAttempt(
 }
 
 function connected(a: Landscape, b: Landscape): boolean {
-  return (a.roads.n && b.roads.s) || (a.roads.e && b.roads.w) ||
-    (a.roads.s && b.roads.n) || (a.roads.w && b.roads.e);
+  if (!a.position || !b.position) return false;
+  const dx = b.position.x - a.position.x;
+  const dy = b.position.y - a.position.y;
+  if (dx === 0 && dy === -1) return a.roads.n && b.roads.s;
+  if (dx === 1 && dy === 0) return a.roads.e && b.roads.w;
+  if (dx === 0 && dy === 1) return a.roads.s && b.roads.n;
+  if (dx === -1 && dy === 0) return a.roads.w && b.roads.e;
+  return false;
 }
 
 /** Road-graph distance, measured in landscape cards. Unreachable players are omitted. */
