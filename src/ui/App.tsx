@@ -12,8 +12,14 @@ export default function App() {
   const reachable = useMemo(() => Object.values(game.board).filter(card => {
     const from = game.board[player.position];
     if (!from) return false;
-    return (card.id === "north" && from.roads.n && card.roads.s) || (card.id === "east" && from.roads.e && card.roads.w) ||
-      (card.id === "south" && from.roads.s && card.roads.n) || (card.id === "west" && from.roads.w && card.roads.e);
+    const positions: Record<string, [number, number]> = { home:[0,0], north:[0,-1], east:[1,0], south:[0,1], west:[-1,0] };
+    const roads: Record<string, [keyof typeof from.roads, keyof typeof from.roads]> = {
+      "0,-1":["n","s"], "1,0":["e","w"], "0,1":["s","n"], "-1,0":["w","e"]
+    };
+    const a=positions[player.position], b=positions[card.id];
+    if (!a || !b) return false;
+    const pair=roads[`${b[0]-a[0]},${b[1]-a[1]}`];
+    return !!pair && from.roads[pair[0]] && card.roads[pair[1]];
   }), [game.board, player.position]);
   const rollCounts = Object.fromEntries(DIE_FACES.map(face => [face, game.dice.filter(d => d === face).length]));
   const toggle = (i: number) => setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
