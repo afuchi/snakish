@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseStartingPlayer, countUssisona, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
+import { chooseStartingPlayer, countUssisona, resolveStartingPlayerRound, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
 import { meetsRequirement } from "../src/engine/dice";
 import { createGameState, createPlayers, initialState, reducer } from "../src/engine/game";
 import { assertLedgerIntegrity } from "../src/engine/cardLedger";
@@ -54,6 +54,18 @@ describe("verified original setup rules", () => {
       roll("ussisona","vibu","nui","kilp","varesejalg"),
       roll("ussisona","vibu","nui","kilp","varesejalg")
     ])).toBeNull();
+  });
+  it("rerolls only tied candidates and never compares their new roll to an old losing roll", () => {
+    const rolls = [
+      roll("ussisona","vibu","nui","kilp","varesejalg"),
+      roll("ussisona","vibu","nui","kilp","varesejalg"),
+      roll("ussisona","ussisona","vibu","kilp","varesejalg")
+    ];
+    expect(resolveStartingPlayerRound(rolls,[0,1,2])).toEqual({winner:2,tiedIndexes:[2]});
+    rolls[0] = roll("ussisona","ussisona","nui","kilp","varesejalg");
+    rolls[1] = roll("ussisona","vibu","nui","kilp","varesejalg");
+    expect(resolveStartingPlayerRound(rolls,[0,1])).toEqual({winner:0,tiedIndexes:[0]});
+    expect(() => resolveStartingPlayerRound(rolls,[0])).toThrow(RangeError);
   });
 });
 
