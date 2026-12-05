@@ -24,7 +24,7 @@ export default function App() {
       <div className="setup-players">{playerNames.map((name,index)=><label className="setup-player" key={index}><span>MÄNGIJA {index+1}</span><input value={name} maxLength={24} onChange={event=>setPlayerNames(names=>names.map((value,i)=>i===index?event.target.value:value))}/><select aria-label={`Mängija ${index+1} värv`} value={index} disabled><option>{index+1}</option></select></label>)}</div>
       <div className="setup-actions">
         <button onClick={()=>setPlayerNames(names=>[...names,"Mängija "+(names.length+1)])} disabled={playerNames.length>=5}>+ Lisa mängija</button>
-        <button onClick={()=>setPlayerNames(names=>names.slice(0,-1))} disabled={playerNames.length<=2}>− Eemalda viimane</button>
+        <button onClick={()=>{setPlayerNames(names=>names.slice(0,-1));setStartingPlayerIndex(index=>Math.min(index,playerNames.length-2))}} disabled={playerNames.length<=2}>− Eemalda viimane</button>
       </div>
       <label className="starting-seat"><span className="eyebrow">PROOVIMÄNGU ALUSTAJA</span><select value={startingPlayerIndex} onChange={event=>setStartingPlayerIndex(Number(event.target.value))}>{playerNames.map((name,index)=><option key={index} value={index}>{name.trim()||`Mängija ${index+1}`}</option>)}</select></label>
       <div className="setup-summary"><span>{playerNames.length} mängijat</span><span>{startingEggCount(playerNames.length)} öökullimuna mängija kohta</span><span>80 füüsilise kaardi kohta</span></div>
@@ -32,7 +32,7 @@ export default function App() {
     </section>
   </main>;
   return <main className="shell">
-    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisonaisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.2</span></header>
+    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.2</span></header>
     <section className="status-row"><div><span className="eyebrow">KÄIK</span><strong>{game.round}</strong></div><div><span className="eyebrow">MÄNGIJA</span><strong style={{ color: player.color }}>{player.name}</strong></div><div><span className="eyebrow">FAAS</span><strong>{({travel:"Rändamine",challenge:"Ülesanne",snatch:"Rabamine",finished:"Lõppenud"})[game.phase]}</strong></div></section>
     <div className="layout">
       <section className="board-panel"><div className="section-heading"><div><span className="eyebrow">MAASTIK</span><h2>Rännutee</h2></div><span className="subtle">Ajutine kaart · kohandub skannitud kaartidega</span></div>
