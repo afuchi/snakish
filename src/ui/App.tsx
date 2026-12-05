@@ -2,6 +2,8 @@ import { useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
 import { DIE_FACES, type DieFace } from "../engine/types";
+import { rollDice } from "../engine/dice";
+import { chooseStartingPlayer, countUssisona } from "../engine/rules";
 import { startingEggCount } from "../engine/rules";
 import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
@@ -14,25 +16,50 @@ export default function App() {
   const [selected, setSelected] = useState<number[]>([]);
   const [started, setStarted] = useState(false);
   const [playerNames, setPlayerNames] = useState(["Mängija 1", "Mängija 2"]);
-  const [startingPlayerIndex, setStartingPlayerIndex] = useState(0);
+  const [startingPlayerIndex, setStartingPlayerIndex] = useState<number | null>(null);
+  const [startingRolls, setStartingRolls] = useState<DieFace[][]>([]);
+  const [startingRollOrder, setStartingRollOrder] = useState<number[]>([]);
+  const [startingRollIndex, setStartingRollIndex] = useState(0);
+  const [startingWinner, setStartingWinner] = useState<number | null>(null);
   const [showCardLibrary, setShowCardLibrary] = useState(false);
   const player = game.players[game.turnIndex];
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const reachable = useMemo(() => connectedLandscapeIds(game.board, player.position).map(id => game.board[id]), [game.board, player.position]);
   const rollCounts = Object.fromEntries(DIE_FACES.map(face => [face, game.dice.filter(d => d === face).length]));
   const toggle = (i: number) => setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
+  const startOrder = startingRollOrder.length ? startingRollOrder : playerNames.map((_,index)=>index);
+  const activeStarter = startOrder[startingRollIndex];
+  const rollForStarter = () => {
+    if (activeStarter === undefined) return;
+    const next = [...startingRolls];
+    next[activeStarter] = rollDice();
+    setStartingRolls(next);
+    if (startingRollIndex + 1 < startOrder.length) { setStartingRollIndex(index=>index+1); return; }
+    const scores = next.map(countUssisona);
+    const high = Math.max(...scores);
+    const tied = scores.flatMap((score,index)=>score===high?[index]:[]);
+    if (tied.length === 1) { setStartingWinner(tied[0]); setStartingPlayerIndex(tied[0]); setStartingRollOrder([]); }
+    else { setStartingRollOrder(tied); setStartingRollIndex(0); }
+  };
   if (!started) return <main className="shell">
     <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.2</span></header>
     <section className="setup-panel">
       <div><span className="eyebrow">UUS MÄNG</span><h2>Seadke mängijad</h2><p>Valige 2–5 mängijat ja määrake prooviversiooni alustaja. Alustaja valimise ametlik viskereegel lisatakse pärast reegli täpset kontrollimist.</p></div>
       <div className="setup-players">{playerNames.map((name,index)=><label className="setup-player" key={index}><span>MÄNGIJA {index+1}</span><input value={name} maxLength={24} onChange={event=>setPlayerNames(names=>names.map((value,i)=>i===index?event.target.value:value))}/><select aria-label={`Mängija ${index+1} värv`} value={index} disabled><option>{index+1}</option></select></label>)}</div>
       <div className="setup-actions">
-        <button onClick={()=>setPlayerNames(names=>[...names,"Mängija "+(names.length+1)])} disabled={playerNames.length>=5}>+ Lisa mängija</button>
-        <button onClick={()=>{setPlayerNames(names=>names.slice(0,-1));setStartingPlayerIndex(index=>Math.min(index,playerNames.length-2))}} disabled={playerNames.length<=2}>− Eemalda viimane</button>
+        <button onClick={()=>{setPlayerNames(names=>[...names,"Mängija "+(names.length+1)]);setStartingRolls([]);setStartingRollOrder([]);setStartingRollIndex(0);setStartingWinner(null);setStartingPlayerIndex(null)}} disabled={playerNames.length>=5}>+ Lisa mängija</button>
+        <button onClick={()=>{setPlayerNames(names=>names.slice(0,-1));setStartingRolls([]);setStartingRollOrder([]);setStartingRollIndex(0);setStartingWinner(null);setStartingPlayerIndex(null)}} disabled={playerNames.length<=2}>− Eemalda viimane</button>
       </div>
-      <label className="starting-seat"><span className="eyebrow">PROOVIMÄNGU ALUSTAJA</span><select value={startingPlayerIndex} onChange={event=>setStartingPlayerIndex(Number(event.target.value))}>{playerNames.map((name,index)=><option key={index} value={index}>{name.trim()||`Mängija ${index+1}`}</option>)}</select></label>
+      <section className="starter-roll">
+        <div><span className="eyebrow">ALUSTAJA SELGITAMINE</span><p>Veeretage kordamööda viis täringut. Kõige rohkem ussisõnu veeretanud mängija alustab. Viigi korral veeretavad ainult viigis mängijad uuesti.</p></div>
+        {startingWinner===null ? <>
+          <div className="starter-roll-status">{startingRollOrder.length?"Viik! Uus vise: ":"Järgmisena veeretab: "}<strong>{playerNames[activeStarter]??"..."}</strong></div>
+          <div className="starter-roll-results">{playerNames.map((name,index)=><div key={index}><span>{name}</span><b>{startingRolls[index]?countUssisona(startingRolls[index])+" ussisõna":"Ootab viset"}</b></div>)}</div>
+          <button className="primary full" disabled={playerNames.some(name=>!name.trim())} onClick={rollForStarter}>Veereta {playerNames[activeStarter]??"täringuid"} täringuid</button>
+        </> : <div className="starter-roll-winner"><strong>{playerNames[startingWinner]}</strong> alustab! ({countUssisona(startingRolls[startingWinner])} ussisõna)</div>}
+      </section>
       <div className="setup-summary"><span>{playerNames.length} mängijat</span><span>{startingEggCount(playerNames.length)} öökullimuna mängija kohta</span><span>80 füüsilise kaardi kohta</span></div>
-      <button className="primary full start-game" disabled={playerNames.some(name=>!name.trim())} onClick={()=>{dispatch({type:"NEW_GAME",names:playerNames.map(name=>name.trim()),startingPlayerIndex});setStarted(true)}}>Alusta uut mängu →</button>
+      <button className="primary full start-game" disabled={startingWinner===null || playerNames.some(name=>!name.trim())} onClick={()=>{dispatch({type:"NEW_GAME",names:playerNames.map(name=>name.trim()),startingPlayerIndex:startingPlayerIndex??0});setStarted(true)}}>Alusta uut mängu →</button>
     </section>
   </main>;
   return <main className="shell">
