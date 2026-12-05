@@ -24,11 +24,13 @@ describe("turn foundation", () => {
     expect(returned.players[0].position).toBe("home");
   });
 
-  it("awards a completed landscape as points and marks it looted", () => {
+  it("claims a completed landscape for the scoring pile and replaces its board slot", () => {
     let state = reducer(initialState, { type: "MOVE", destination: "north" });
     state = { ...state, dice: ["ussisona", "varesejalg", "nui", "kilp", "vibu"] };
     state = reducer(state, { type: "RESOLVE_CHALLENGE" });
-    expect(state.players[0].points).toBe(1);
+    expect(state.players[0].points).toBe(0); // Placeholder point values are never treated as verified.
+    expect(state.cardLedger.pointsCards.p1).toHaveLength(1);
+    expect(state.cardLedger.boardCards.north).toBeDefined();
     expect(state.board.north.looted).toBe(true);
     expect(state.phase).toBe("snatch");
   });
