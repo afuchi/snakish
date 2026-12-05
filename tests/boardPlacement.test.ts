@@ -7,7 +7,7 @@ describe("landscape placement",()=>{
  it("places a landscape only on an empty coordinate with a reciprocal road",()=>{
   const result=placeLandscape(initialState.board,card,{x:1,y:-1});
   expect(result.ok).toBe(true);
-  if(result.ok)expect(result.placed.position).toEqual({x:0,y:-2});
+  if(result.ok)expect(result.placed.position).toEqual({x:1,y:-1});
  });
  it("rejects occupied and disconnected coordinates",()=>{
   expect(placeLandscape(initialState.board,card,{x:0,y:0}).ok).toBe(false);
