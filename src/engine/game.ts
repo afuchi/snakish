@@ -61,7 +61,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return { ...state, dice: rollDice(), message: "Täringud veeretatud. Soovi korral jäta sobivad sümbolid alles ja veereta teisi uuesti." };
     case "REROLL": {
       if (state.phase !== "challenge" || !state.dice.length || state.rerollsLeft <= 0) return state;
-      const valid = [...new Set(action.indexes)].filter(i => i >= 0 && i < 5);
+      const valid = [...new Set(action.indexes)].filter(i => Number.isInteger(i) && i >= 0 && i < state.dice.length);
+      if (!valid.length) return state;
       const dice = [...state.dice];
       const fresh = rollDice(valid.length);
       valid.forEach((index, i) => { dice[index] = fresh[i]; });
