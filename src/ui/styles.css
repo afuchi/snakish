@@ -79,3 +79,6 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 .starter-roll-results b{color:#55734a;white-space:nowrap}
 .starter-roll-winner{padding:12px;background:#dce6c4;border:1px solid #9cac7c;border-radius:7px;font-size:14px}
 @media(max-width:560px){.starter-roll-results{grid-template-columns:1fr}}
+
+.meeme-destinations{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.meeme-destinations button{font-size:11px}
