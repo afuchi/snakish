@@ -26,6 +26,7 @@ npm test
 - Verified setup rules: starting owl-egg allocation for 2–5 players and starting-player selection by Ussisõna count.
 - Pure rule helpers for one-use helper substitutions, enemy fight/escape checks and road-distance helper priority.
 - Base-game component manifest (80 cards) and a setup-deal routine following the printed order: owl eggs, Kodu, first four landscapes, then shuffle the remaining deck.
+- Physical card ledger with explicit New Cards, Used Cards, board, player-inventory and removed zones; immutable draw, claim, use and discard operations; and a zone-integrity invariant.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
 - A small placeholder board with road-aware movement, including returning to Kodu.
 - Basic landscape challenge resolution, point awards, Kurja Märk egg loss and turn rotation.
@@ -47,6 +48,8 @@ The following work remains before the prototype can be called rules-accurate:
 8. Add exact end-of-game handling and score calculation.
 9. Add automated rule tests and compare them against physical play.
 10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
+
+The card ledger deliberately does not invent card effects or board-placement rules. Those are data-driven additions once the physical cards and rulebook details are scanned and transcribed.
 
 The official rule sheet is the source for verified mechanics. The current visible board and its card requirements remain placeholders until the physical card set is scanned and transcribed.
 
