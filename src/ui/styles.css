@@ -55,3 +55,5 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 .card-library-empty{padding:30px;text-align:center;color:#806b43}
 .card-library-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid #c7b78d;font-size:10px;color:#806b43}
 @media(max-width:650px){.card-library-stats{grid-template-columns:repeat(3,1fr)}.card-library-filters{grid-template-columns:1fr 1fr}.card-library-filters input{grid-column:1/-1}.card-library-footer{align-items:flex-start;flex-direction:column}.card-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.catalog-template-link{display:inline-flex;margin:12px 0 2px;color:#55734a;font-size:12px;text-decoration:underline;text-underline-offset:3px}.catalog-template-link:hover{color:#344c2d}
