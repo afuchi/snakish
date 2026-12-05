@@ -3,7 +3,7 @@ import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
 import { DIE_FACES, type DieFace } from "../engine/types";
 import { rollDice } from "../engine/dice";
-import { chooseStartingPlayer, countUssisona } from "../engine/rules";
+import { countUssisona } from "../engine/rules";
 import { startingEggCount } from "../engine/rules";
 import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
