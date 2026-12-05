@@ -99,7 +99,7 @@ export function validateCardCatalog(cards: CardDefinition[]): CatalogValidation 
     if (candidate.placeholder !== undefined && typeof candidate.placeholder !== "boolean") {
       errors.push(`Card ${card.id} has an invalid placeholder flag.`);
     }
-    if (card.name === undefined || !card.name.trim()) missing.push("name");
+    if (typeof candidate.name !== "string" || !candidate.name.trim()) missing.push("name");
 
     if (card.kind === "landscape") {
       if (candidate.roads !== undefined && !validRoads(candidate.roads)) errors.push(`Card ${card.id} has invalid road data.`);
