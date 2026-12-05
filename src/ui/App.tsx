@@ -2,19 +2,37 @@ import { useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
 import { DIE_FACES, type DieFace } from "../engine/types";
+import { startingEggCount } from "../engine/rules";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
 export default function App() {
   const [game, dispatch] = useReducer(reducer, initialState);
   const [selected, setSelected] = useState<number[]>([]);
+  const [started, setStarted] = useState(false);
+  const [playerNames, setPlayerNames] = useState(["Mängija 1", "Mängija 2"]);
+  const [startingPlayerIndex, setStartingPlayerIndex] = useState(0);
   const player = game.players[game.turnIndex];
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const reachable = useMemo(() => connectedLandscapeIds(game.board, player.position).map(id => game.board[id]), [game.board, player.position]);
   const rollCounts = Object.fromEntries(DIE_FACES.map(face => [face, game.dice.filter(d => d === face).length]));
   const toggle = (i: number) => setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
+  if (!started) return <main className="shell">
+    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.2</span></header>
+    <section className="setup-panel">
+      <div><span className="eyebrow">UUS MÄNG</span><h2>Seadke mängijad</h2><p>Valige 2–5 mängijat ja määrake prooviversiooni alustaja. Alustaja valimise ametlik viskereegel lisatakse pärast reegli täpset kontrollimist.</p></div>
+      <div className="setup-players">{playerNames.map((name,index)=><label className="setup-player" key={index}><span>MÄNGIJA {index+1}</span><input value={name} maxLength={24} onChange={event=>setPlayerNames(names=>names.map((value,i)=>i===index?event.target.value:value))}/><select aria-label={`Mängija ${index+1} värv`} value={index} disabled><option>{index+1}</option></select></label>)}</div>
+      <div className="setup-actions">
+        <button onClick={()=>setPlayerNames(names=>[...names,"Mängija "+(names.length+1)])} disabled={playerNames.length>=5}>+ Lisa mängija</button>
+        <button onClick={()=>setPlayerNames(names=>names.slice(0,-1))} disabled={playerNames.length<=2}>− Eemalda viimane</button>
+      </div>
+      <label className="starting-seat"><span className="eyebrow">PROOVIMÄNGU ALUSTAJA</span><select value={startingPlayerIndex} onChange={event=>setStartingPlayerIndex(Number(event.target.value))}>{playerNames.map((name,index)=><option key={index} value={index}>{name.trim()||`Mängija ${index+1}`}</option>)}</select></label>
+      <div className="setup-summary"><span>{playerNames.length} mängijat</span><span>{startingEggCount(playerNames.length)} öökullimuna mängija kohta</span><span>80 füüsilise kaardi kohta</span></div>
+      <button className="primary full start-game" disabled={playerNames.some(name=>!name.trim())} onClick={()=>{dispatch({type:"NEW_GAME",names:playerNames.map(name=>name.trim()),startingPlayerIndex});setStarted(true)}}>Alusta uut mängu →</button>
+    </section>
+  </main>;
   return <main className="shell">
-    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisonaisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.1</span></header>
+    <header className="topbar"><div className="brand-mark">Ϟ</div><div><div className="eyebrow">MUINAS-EESTI SEIKLUSMÄNG</div><h1>Mees, kes teadis <em>ussisonaisõnu</em></h1></div><span className="build-tag">PROTOTÜÜP 0.2</span></header>
     <section className="status-row"><div><span className="eyebrow">KÄIK</span><strong>{game.round}</strong></div><div><span className="eyebrow">MÄNGIJA</span><strong style={{ color: player.color }}>{player.name}</strong></div><div><span className="eyebrow">FAAS</span><strong>{({travel:"Rändamine",challenge:"Ülesanne",snatch:"Rabamine",finished:"Lõppenud"})[game.phase]}</strong></div></section>
     <div className="layout">
       <section className="board-panel"><div className="section-heading"><div><span className="eyebrow">MAASTIK</span><h2>Rännutee</h2></div><span className="subtle">Ajutine kaart · kohandub skannitud kaartidega</span></div>
@@ -36,9 +54,10 @@ export default function App() {
         </section>
         {game.phase === "snatch" && <section className="paper-card"><span className="eyebrow">RABAMINE</span><p>Kaardipaki ja kaartide täpsed efektid lisatakse pärast füüsilise paki transkribeerimist.</p><button className="primary full" onClick={() => dispatch({type:"END_SNATCH"})}>Lõpeta käik →</button></section>}
         <section className="paper-card"><span className="eyebrow">MÄNGIJAD</span>{game.players.map(p=><div className="player-row" key={p.id}><i style={{background:p.color}}/><strong>{p.name}</strong><span>🥚 {p.eggs}</span><span>★ {p.points}</span>{p.eliminated && <small>Väljas</small>}</div>)}</section>
+        <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p></section>
       </aside>
     </div>
-    <footer><span>Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) dispatch({type:"RESET"})}}>Alusta uuesti</button></footer>
+    <footer><span>Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
   </main>;
 }
 function LandscapeCard({card,players}:{card:any;players:any[]}) {
