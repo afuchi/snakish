@@ -1,0 +1,43 @@
+export const DIE_FACES = ["uss", "rist", "oda", "silm", "oks", "muhu-mänd"] as const;
+export type DieFace = typeof DIE_FACES[number];
+export type PlayerId = string;
+export type LandscapeKind = "home" | "forest" | "village" | "swamp" | "meeme" | "unknown";
+
+export interface Landscape {
+  id: string;
+  name: string;
+  kind: LandscapeKind;
+  roads: { n: boolean; e: boolean; s: boolean; w: boolean };
+  requirement: Partial<Record<DieFace, number>>;
+  points: number;
+  evilMark: boolean;
+  looted: boolean;
+  placeholder?: boolean;
+}
+export interface Player {
+  id: PlayerId;
+  name: string;
+  color: string;
+  position: string;
+  eggs: number;
+  points: number;
+  eliminated: boolean;
+}
+export interface GameState {
+  players: Player[];
+  board: Record<string, Landscape>;
+  turnIndex: number;
+  phase: "travel" | "challenge" | "snatch" | "finished";
+  dice: DieFace[];
+  rerollsLeft: number;
+  challengeTarget: string | null;
+  message: string;
+  round: number;
+}
+export type GameAction =
+  | { type: "MOVE"; destination: string }
+  | { type: "ROLL" }
+  | { type: "REROLL"; indexes: number[] }
+  | { type: "RESOLVE_CHALLENGE" }
+  | { type: "END_SNATCH" }
+  | { type: "RESET" };
