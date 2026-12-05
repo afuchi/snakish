@@ -2,6 +2,7 @@ import { rollDice, meetsRequirement } from "./dice";
 import type { GameAction, GameState, Landscape, Player } from "./types";
 import { startingEggCount } from "./rules";
 import { canTravelBetween } from "./board";
+import { createOpeningSession } from "./session";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -29,8 +30,12 @@ export function createGameState(names: string[], startingPlayerIndex = 0): GameS
   if (!Number.isInteger(startingPlayerIndex) || startingPlayerIndex < 0 || startingPlayerIndex >= players.length) {
     throw new RangeError("Starting player index is outside the player list.");
   }
+  const session = createOpeningSession(players.map(player => player.id));
   return {
   players,
+  cardLedger: session.ledger,
+  homeCardId: session.homeCardId,
+  openingLandscapeCardIds: session.openingLandscapeCardIds,
   board: Object.fromEntries([home, ...starters].map(card => [card.id, { ...card, roads: { ...card.roads }, requirement: { ...card.requirement }, position: card.position ? { ...card.position } : undefined }])),
   turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
   message: `${players[startingPlayerIndex].name}: sinu käik. Vali ühendatud maastik.`, round: 1
@@ -83,6 +88,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return { ...state, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0), message: `${state.players[wrapped].name}: sinu käik.` };
     }
     case "RESET": return createGameState(state.players.map(p => p.name));
+    case "NEW_GAME": return createGameState(action.names, action.startingPlayerIndex);
     default: return state;
   }
 }
