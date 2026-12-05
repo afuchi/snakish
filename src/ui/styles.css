@@ -70,3 +70,12 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 .catalog-report li{margin:3px 0;overflow-wrap:anywhere}
 .catalog-report small{font-size:10px;color:#806b43}
 @media(max-width:560px){.catalog-tools{align-items:stretch;flex-direction:column}.catalog-import-button{justify-content:space-between}.catalog-import-button input{max-width:55%}}
+
+.starter-roll{display:grid;gap:12px;padding:14px;background:#e8dfbb;border:1px solid #c6b88d;border-radius:8px}
+.starter-roll p{font-size:12px;line-height:1.55;color:#766846;margin-top:5px}
+.starter-roll-status{font-size:13px;color:#806b43}
+.starter-roll-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.starter-roll-results>div{display:flex;justify-content:space-between;gap:8px;padding:8px;background:#f8f0d4;border:1px solid #d2c49b;border-radius:6px;font-size:11px}
+.starter-roll-results b{color:#55734a;white-space:nowrap}
+.starter-roll-winner{padding:12px;background:#dce6c4;border:1px solid #9cac7c;border-radius:7px;font-size:14px}
+@media(max-width:560px){.starter-roll-results{grid-template-columns:1fr}}
