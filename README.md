@@ -51,6 +51,8 @@ The following work remains before the prototype can be called rules-accurate:
 9. Add automated rule tests and compare them against physical play.
 10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
 
+Card transcription uses a typed catalogue with separate schemas for landscapes, enemies, helpers, owl eggs and Kodu. A card is not playable merely because a placeholder exists: verified cards must pass the catalogue validator, and missing printed details are reported rather than guessed.
+
 The card ledger deliberately does not invent card effects or board-placement rules. Those are data-driven additions once the physical cards and rulebook details are scanned and transcribed.
 
 The official rule sheet is the source for verified mechanics. The current visible board and its card requirements remain placeholders until the physical card set is scanned and transcribed.
