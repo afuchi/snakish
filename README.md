@@ -70,3 +70,14 @@ Confirm the necessary rights before distributing original game artwork or a publ
 - `src/data/` — verified card catalogue will live here.
 - `src/assets/` — scanned and prepared artwork will live here.
 - `tests/` — rules-engine tests.
+
+
+## Gameplay systems added in the current foundation batch
+
+- `boardPlacement.ts`: validates a new transcribed landscape against occupied coordinates and reciprocal road connectivity.
+- `encounter.ts`: explicit encounter phases for approach choice, five-die roll, bounded rerolls and resolution against separately transcribed fight/escape requirements.
+- `inventory.ts`: player inventory views and helper activation gated on non-placeholder transcribed cards.
+- `scoring.ts`: score table and egg-loss/elimination helpers. It deliberately does not invent an official points threshold or victory condition.
+- `multiplayer.ts`: versioned room snapshots, revision-checked commands, active-player authorization, host-only room administration, connection status and a transport-neutral reconnecting client adapter. A deployable online service and real-time transport still need a server/provider.
+
+These systems are foundations, not a claim that the original board game's complete rules have been encoded. Landscape/card effects and end-game rules remain gated on exact physical-card and rulebook transcription.
