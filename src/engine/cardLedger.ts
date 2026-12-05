@@ -28,7 +28,8 @@ export type LedgerResult =
 export function createCardLedger(
   deck: SetupDeckCard[],
   openingBoard: Record<string, string> = {},
-  dealt: Record<string, string[]> = {}
+  dealt: Record<string, string[]> = {},
+  newCardsOrder?: string[]
 ): CardLedger {
   const boardIds = new Set(Object.values(openingBoard));
   const playerIds = new Set(Object.values(dealt).flat());
@@ -51,9 +52,17 @@ export function createCardLedger(
     cards[definition.id] = { ...definition, zone, used: false };
   }
 
+  const expectedNewCards = deck.filter(card => cards[card.id].zone.kind === "new-cards").map(card => card.id);
+  const orderedNewCards = newCardsOrder ? [...newCardsOrder] : expectedNewCards;
+  if (orderedNewCards.length !== expectedNewCards.length ||
+      new Set(orderedNewCards).size !== orderedNewCards.length ||
+      orderedNewCards.some(id => !expectedNewCards.includes(id))) {
+    throw new Error("New Cards order must contain every New Cards card exactly once.");
+  }
+
   return {
     cards,
-    newCards: deck.filter(card => cards[card.id].zone.kind === "new-cards").map(card => card.id),
+    newCards: orderedNewCards,
     usedCards: [],
     boardCards: { ...openingBoard },
     playerCards: Object.fromEntries(Object.entries(dealt).map(([id, ids]) => [id, [...ids]])),
