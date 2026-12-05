@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
 import type { CardLedger, CardInstance } from "../engine/cardLedger";
+import { createPlaceholderBaseDeck } from "../engine/session";
+import { parseCardCatalogImport } from "../data/cardCatalogIO";
 
 const kindLabel: Record<string,string> = {
   home: "Kodu", landscape: "Maastik", "owl-egg": "Öökullimuna",
@@ -17,16 +20,36 @@ export default function CardLibraryPanel({ledger,onClose}:{ledger:CardLedger;onC
   const [query,setQuery] = useState("");
   const [kind,setKind] = useState("all");
   const [zone,setZone] = useState("all");
+  const [importReport,setImportReport] = useState<{valid:boolean;message:string;errors:string[]}|null>(null);
   const cards = useMemo(() => Object.values(ledger.cards)
     .filter(card => kind==="all" || card.kind===kind)
     .filter(card => zone==="all" || zoneLabel(card)===zone)
     .filter(card => (card.id+" "+kindLabel[card.kind]).toLowerCase().includes(query.toLowerCase()))
     .sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true})),[ledger,kind,zone,query]);
   const counts = Object.keys(kindLabel).map(key=>({key,count:Object.values(ledger.cards).filter(card=>card.kind===key).length}));
+
+  const importCatalog = async (event:ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if(!file) return;
+    try {
+      const result = parseCardCatalogImport(await file.text(),createPlaceholderBaseDeck());
+      if(result.cards) {
+        const ready = result.cards.filter(card=>card.verified && !card.placeholder).length;
+        setImportReport({valid:true,message:`Kontroll läbitud: ${result.cards.length} kaarti, ${ready} märgitud kontrollituks.`,errors:[]});
+      } else {
+        setImportReport({valid:false,message:"Faili ei saa kasutada. Paranda allolevad vead ja impordi uuesti.",errors:result.errors});
+      }
+    } catch {
+      setImportReport({valid:false,message:"Faili lugemine ebaõnnestus.",errors:["Vali korrektne JSON-fail."]});
+    }
+    event.target.value="";
+  };
+
   return <div className="card-library-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}>
     <section className="card-library" role="dialog" aria-modal="true" aria-label="Kaardikogu">
       <header className="card-library-header"><div><span className="eyebrow">MÄNGU KOMPONENDID</span><h2>Kaardikogu</h2><p>Ajutised kaardikirjed. Skannitud pildid ja täpsed tekstid lisame hiljem.</p></div><button onClick={onClose} aria-label="Sulge kaardikogu">✕</button></header>
-      <a className="catalog-template-link" href="/card-catalog-template.json" download>Laadi alla 80 kaardi transkriptsiooni JSON-mall ↓</a>
+      <div className="catalog-tools"><a className="catalog-template-link" href="/card-catalog-template.json" download>Laadi alla 80 kaardi transkriptsiooni JSON-mall ↓</a><label className="catalog-import-button">Kontrolli täidetud JSON-malli<input type="file" accept=".json,application/json" onChange={importCatalog}/></label></div>
+      {importReport&&<div className={importReport.valid?"catalog-report valid":"catalog-report invalid"}><strong>{importReport.message}</strong>{importReport.errors.length>0&&<ul>{importReport.errors.map((error,index)=><li key={index}>{error}</li>)}</ul>}<small>Kontroll ei muuda käimasoleva mängu kaarte. See kontrollib ainult failis olevat transkriptsiooni.</small></div>}
       <div className="card-library-stats"><div><b>{Object.keys(ledger.cards).length}</b><span>Kokku</span></div>{counts.map(item=><div key={item.key}><b>{item.count}</b><span>{kindLabel[item.key]}</span></div>)}</div>
       <div className="card-library-filters"><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Otsi kaardi ID või tüübi järgi…"/><select value={kind} onChange={event=>setKind(event.target.value)}><option value="all">Kõik tüübid</option>{Object.entries(kindLabel).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select><select value={zone} onChange={event=>setZone(event.target.value)}><option value="all">Kõik asukohad</option>{["Uued kaardid","Kasutatud kaardid","Laual","Mängija käes","Eemaldatud"].map(label=><option key={label}>{label}</option>)}</select></div>
       <div className="card-library-grid">{cards.map(card=><article className="library-card" key={card.id}><div className="library-card-art"><span>{card.kind==="owl-egg"?"🥚":card.kind==="enemy"?"⚔":card.kind==="helper"?"✧":card.kind==="home"?"⌂":"◇"}</span><small>{kindLabel[card.kind]??card.kind}</small></div><div className="library-card-info"><strong>{card.id}</strong><span>{zoneLabel(card)}</span><small>{card.placeholder?"Skannimata · kohatäide":card.used?"Kasutatud":"Transkribeeritud"}</small></div></article>)}</div>
