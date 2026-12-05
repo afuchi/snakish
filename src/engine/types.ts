@@ -24,7 +24,12 @@ export interface Player {
   points: number;
   eliminated: boolean;
 }
+import type { CardLedger } from "./cardLedger";
+
 export interface GameState {
+  cardLedger: CardLedger;
+  homeCardId: string;
+  openingLandscapeCardIds: string[];
   players: Player[];
   board: Record<string, Landscape>;
   turnIndex: number;
@@ -41,4 +46,5 @@ export type GameAction =
   | { type: "REROLL"; indexes: number[] }
   | { type: "RESOLVE_CHALLENGE" }
   | { type: "END_SNATCH" }
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number };
