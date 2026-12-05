@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertLedgerIntegrity, claimBoardCard, claimBoardCardForPoints, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed } from "../src/engine/cardLedger";
+import { assertLedgerIntegrity, claimBoardCard, claimBoardCardForPoints, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed, revealTopCard, claimRevealedCard } from "../src/engine/cardLedger";
 import type { SetupDeckCard } from "../src/engine/setup";
 
 const deck: SetupDeckCard[] = [
@@ -46,6 +46,20 @@ describe("physical card ledger", () => {
     expect(claim.ledger.playerCards.p1).toBeUndefined();
     expect(claim.card.zone).toEqual({ kind: "points", playerId: "p1" });
     expect(assertLedgerIntegrity(claim.ledger)).toBe(true);
+  });
+
+  it("reveals the top New Cards card and transfers an egg or helper into a hand", () => {
+    const start = createCardLedger(deck, {}, {}, ["egg-a", "helper-a", "enemy-a", "land-a"]);
+    const revealed = revealTopCard(start);
+    expect(revealed.ok).toBe(true);
+    if (!revealed.ok) return;
+    expect(revealed.card.id).toBe("egg-a");
+    expect(revealed.card.zone).toEqual({ kind: "revealed" });
+    const claimed = claimRevealedCard(revealed.ledger, "egg-a", "p1");
+    expect(claimed.ok).toBe(true);
+    if (!claimed.ok) return;
+    expect(claimed.ledger.playerCards.p1).toEqual(["egg-a"]);
+    expect(assertLedgerIntegrity(claimed.ledger)).toBe(true);
   });
 
   it("allows a player card to be used once, then discarded", () => {
