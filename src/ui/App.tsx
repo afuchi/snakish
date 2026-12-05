@@ -7,23 +7,21 @@ import { countUssisona, resolveStartingPlayerRound } from "../engine/rules";
 import { startingEggCount } from "../engine/rules";
 import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
-import type { GameState } from "../engine/types";
+import { parseGameSave } from "../engine/save";
 import CardLibraryPanel from "./CardLibraryPanel";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
 export default function App() {
-  const [game, dispatch] = useReducer(reducer, initialState, () => {
+  const [savedGame] = useState(() => {
     try {
       const saved = localStorage.getItem("snakish-save-v1");
-      return saved ? JSON.parse(saved) as GameState : initialState;
-    } catch { return initialState; }
+      return saved ? parseGameSave(saved) : null;
+    } catch { return null; }
   });
+  const [game, dispatch] = useReducer(reducer, savedGame ?? initialState);
   const [selected, setSelected] = useState<number[]>([]);
-  const [started, setStarted] = useState(() => {
-    try { return localStorage.getItem("snakish-save-v1") !== null; }
-    catch { return false; }
-  });
+  const [started, setStarted] = useState(savedGame !== null);
   useEffect(() => {
     try {
       if (started) localStorage.setItem("snakish-save-v1", JSON.stringify(game));
