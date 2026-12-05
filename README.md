@@ -11,6 +11,22 @@ https://afuchi.github.io/snakish/
 
 Repository Pages must use **GitHub Actions** as its build and deployment source (Settings → Pages → Build and deployment → Source).
 
+
+## Implemented turn flow
+
+The engine follows the publisher's printed base-game sequence where card data are available:
+
+- Rändamine moves one landscape along connected roads; Meeme allows a free move to another board card.
+- Landscape challenges use one initial five-die roll and up to two rerolls.
+- A successful landscape is moved to the player's scoring-card pile and its board slot is replaced from New Cards.
+- Failed evil landscapes remove one owl egg and return the player home.
+- Rabamine reveals the next New Cards card. Owl eggs increase the player's lives; helpers enter the player's inventory.
+- The game ends when the New Cards deck is exhausted. Final standings include eliminated players.
+
+Unscanned enemy and landscape cards deliberately pause the session until their exact printed requirements and roads are transcribed. Placeholder point values are not awarded as real points. The engine does not invent missing card effects.
+
+The printed rule sheet is available from the publisher at https://revaler.ee/toode/ussisonad/ (EE rules PDF).
+
 ## Run locally
 
 ```bash
