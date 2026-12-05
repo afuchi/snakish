@@ -1,7 +1,7 @@
 import { assertLedgerIntegrity } from "./cardLedger";
 import { DIE_FACES, type GameState } from "./types";
 
-const phases = ["travel", "challenge", "snatch", "meeme", "finished"] as const;
+const phases = ["travel", "challenge", "snatch", "meeme", "pending-card", "finished"] as const;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -30,6 +30,7 @@ export function parseGameSave(source: string): GameState | null {
       !Number.isInteger(value.rerollsLeft) || Number(value.rerollsLeft) < 0 ||
       !Number.isInteger(value.round) || Number(value.round) < 1 ||
       typeof value.message !== "string" ||
+      (value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
       (value.challengeTarget !== null && typeof value.challengeTarget !== "string") ||
       typeof value.homeCardId !== "string" ||
       !Array.isArray(value.openingLandscapeCardIds) ||
@@ -45,7 +46,8 @@ export function parseGameSave(source: string): GameState | null {
 
   const playerIds = new Set((value.players as Array<{id:string}>).map(player => player.id));
   if (playerIds.size !== value.players.length ||
-      (value.phase === "challenge" && (!value.challengeTarget || !value.board[value.challengeTarget]))) return null;
+      (value.phase === "challenge" && (!value.challengeTarget || !value.board[value.challengeTarget])) ||
+      (value.phase === "pending-card" && (!value.pendingCardId || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId)))) return null;
 
   return value as unknown as GameState;
 }
