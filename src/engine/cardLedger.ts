@@ -6,6 +6,7 @@ export type CardZone =
   | { kind: "board"; landscapeId: string }
   | { kind: "player"; playerId: string }
   | { kind: "points"; playerId: string }
+  | { kind: "revealed" }
   | { kind: "removed" };
 
 export interface CardInstance extends SetupDeckCard {
@@ -20,6 +21,7 @@ export interface CardLedger {
   boardCards: Record<string, string>;
   playerCards: Record<string, string[]>;
   pointsCards: Record<string, string[]>;
+  revealedCards: string[];
   removedCards: string[];
 }
 
@@ -69,6 +71,7 @@ export function createCardLedger(
     boardCards: { ...openingBoard },
     playerCards: Object.fromEntries(Object.entries(dealt).map(([id, ids]) => [id, [...ids]])),
     pointsCards: {},
+    revealedCards: [],
     removedCards: []
   };
 }
@@ -76,6 +79,39 @@ export function createCardLedger(
 function withZone(ledger: CardLedger, cardId: string, zone: CardZone): CardLedger {
   const card = ledger.cards[cardId];
   return { ...ledger, cards: { ...ledger.cards, [cardId]: { ...card, zone } } };
+}
+
+/** Reveals the top New Cards card for the Rabamine phase. */
+export function revealTopCard(ledger: CardLedger): LedgerResult {
+  const [cardId, ...remaining] = ledger.newCards;
+  if (!cardId) return { ok: false, ledger, reason: "The New Cards deck is empty." };
+  const revealedCards = [...ledger.revealedCards, cardId];
+  const next = withZone({ ...ledger, newCards: remaining, revealedCards }, cardId, { kind: "revealed" });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
+}
+
+/** Takes a revealed egg or helper into a player's hand. */
+export function claimRevealedCard(ledger: CardLedger, cardId: string, playerId: string): LedgerResult {
+  const card = ledger.cards[cardId];
+  if (!card || card.zone.kind !== "revealed" || !ledger.revealedCards.includes(cardId)) {
+    return { ok: false, ledger, reason: "That card is not in the revealed-card area." };
+  }
+  const revealedCards = ledger.revealedCards.filter(id => id !== cardId);
+  const playerCards = { ...ledger.playerCards, [playerId]: [...(ledger.playerCards[playerId] ?? []), cardId] };
+  const next = withZone({ ...ledger, revealedCards, playerCards }, cardId, { kind: "player", playerId });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
+}
+
+/** Discards a revealed card whose effect has been resolved. */
+export function discardRevealedCard(ledger: CardLedger, cardId: string): LedgerResult {
+  const card = ledger.cards[cardId];
+  if (!card || card.zone.kind !== "revealed" || !ledger.revealedCards.includes(cardId)) {
+    return { ok: false, ledger, reason: "That card is not in the revealed-card area." };
+  }
+  const revealedCards = ledger.revealedCards.filter(id => id !== cardId);
+  const usedCards = [...ledger.usedCards, cardId];
+  const next = withZone({ ...ledger, revealedCards, usedCards }, cardId, { kind: "used-cards" });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
 }
 
 /** Draws the top New Cards card into a specified board slot. No card effects are inferred. */
@@ -150,6 +186,7 @@ export function assertLedgerIntegrity(ledger: CardLedger): true {
     ...Object.values(ledger.boardCards),
     ...Object.values(ledger.playerCards).flat(),
     ...Object.values(ledger.pointsCards).flat(),
+    ...ledger.revealedCards,
     ...ledger.removedCards
   ];
   const cardIds = Object.keys(ledger.cards);
@@ -164,7 +201,8 @@ export function assertLedgerIntegrity(ledger: CardLedger): true {
       (card.zone.kind === "removed" && ledger.removedCards.includes(id)) ||
       (card.zone.kind === "board" && ledger.boardCards[card.zone.landscapeId] === id) ||
       (card.zone.kind === "player" && (ledger.playerCards[card.zone.playerId] ?? []).includes(id)) ||
-      (card.zone.kind === "points" && (ledger.pointsCards[card.zone.playerId] ?? []).includes(id));
+      (card.zone.kind === "points" && (ledger.pointsCards[card.zone.playerId] ?? []).includes(id)) ||
+      (card.zone.kind === "revealed" && ledger.revealedCards.includes(id));
     if (!valid) throw new Error(`Card ledger zone mismatch for ${id}.`);
   }
   return true;
