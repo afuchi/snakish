@@ -3,6 +3,8 @@ import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
 import { DIE_FACES, type DieFace } from "../engine/types";
 import { startingEggCount } from "../engine/rules";
+import { playerInventory } from "../engine/inventory";
+import { scoreTable } from "../engine/scoring";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
@@ -54,6 +56,8 @@ export default function App() {
         </section>
         {game.phase === "snatch" && <section className="paper-card"><span className="eyebrow">RABAMINE</span><p>Kaardipaki ja kaartide täpsed efektid lisatakse pärast füüsilise paki transkribeerimist.</p><button className="primary full" onClick={() => dispatch({type:"END_SNATCH"})}>Lõpeta käik →</button></section>}
         <section className="paper-card"><span className="eyebrow">MÄNGIJAD</span>{game.players.map(p=><div className="player-row" key={p.id}><i style={{background:p.color}}/><strong>{p.name}</strong><span>🥚 {p.eggs}</span><span>★ {p.points}</span>{p.eliminated && <small>Väljas</small>}</div>)}</section>
+        <section className="paper-card"><span className="eyebrow">PUNKTITABEL</span>{scoreTable(game.players).map((entry,index)=><div className="score-row" key={entry.playerId}><span>{index+1}.</span><strong>{entry.name}</strong><b>{entry.points} ★</b><small>{entry.eliminated?"Väljas":entry.eggsRemaining+" muna"}</small></div>)}</section>
+        <section className="paper-card"><span className="eyebrow">AKTIIVSE MÄNGIJA KAARDID</span><div className="inventory-list">{playerInventory(game.cardLedger,player.id).map(card=><div className="inventory-card" key={card.cardId}><strong>{card.kind==="owl-egg"?"Öökullimuna":card.kind==="helper"?"Abiline":card.kind==="enemy"?"Vaenlane":card.kind}</strong><small>{card.cardId}</small><span>{card.placeholder?"Skannimata":card.used?"Kasutatud":"Kasutamata"}</span></div>)}</div>{!playerInventory(game.cardLedger,player.id).length&&<p className="subtle">Sellel mängijal pole hetkel kaarte käes.</p>}</section>
         <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p></section>
       </aside>
     </div>
