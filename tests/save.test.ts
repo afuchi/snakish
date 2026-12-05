@@ -8,6 +8,15 @@ describe("local game save validation", () => {
     expect(parseGameSave(JSON.stringify(state))).toEqual(state);
   });
 
+  it("migrates valid older saves without the new card-ledger fields", () => {
+    const state = createGameState(["A", "B"]);
+    const legacy = structuredClone(state) as any;
+    delete legacy.cardLedger.pointsCards;
+    delete legacy.cardLedger.revealedCards;
+    delete legacy.pendingCardId;
+    expect(parseGameSave(JSON.stringify(legacy))).not.toBeNull();
+  });
+
   it("rejects malformed JSON and structurally incomplete saves", () => {
     expect(parseGameSave("{broken")).toBeNull();
     expect(parseGameSave(JSON.stringify({ players: [], turnIndex: 0 }))).toBeNull();
