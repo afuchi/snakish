@@ -1,6 +1,7 @@
 import { rollDice, meetsRequirement } from "./dice";
 import type { GameAction, GameState, Landscape, Player } from "./types";
 import { startingEggCount } from "./rules";
+import { canTravelBetween } from "./board";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -23,28 +24,26 @@ export function createPlayers(names: string[]): Player[] {
   }));
 }
 
-export const initialState: GameState = {
-  players: createPlayers(["Mängija 1", "Mängija 2"]),
+export function createGameState(names: string[], startingPlayerIndex = 0): GameState {
+  const players = createPlayers(names);
+  if (!Number.isInteger(startingPlayerIndex) || startingPlayerIndex < 0 || startingPlayerIndex >= players.length) {
+    throw new RangeError("Starting player index is outside the player list.");
+  }
+  return {
+  players,
+  board: Object.fromEntries([home, ...starters].map(card => [card.id, { ...card, roads: { ...card.roads }, requirement: { ...card.requirement }, position: card.position ? { ...card.position } : undefined }])),
+  turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
+  message: `${players[startingPlayerIndex].name}: sinu käik. Vali ühendatud maastik.`, round: 1
+  };
+}
+
+export const initialState: GameState = createGameState(["Mängija 1", "Mängija 2"]);
   board: Object.fromEntries([home, ...starters].map(card => [card.id, card])),
   turnIndex: 0, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
   message: "Sinu käik. Vali ühendatud maastik, kuhu rännata.", round: 1
 };
 const current = (s: GameState) => s.players[s.turnIndex];
-const adjacent = (s: GameState, from: string, to: string) => {
-  const a = s.board[from], b = s.board[to];
-  if (!a || !b) return false;
-  const positions: Record<string, [number, number]> = {
-    home: [0, 0], north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0]
-  };
-  const directions = {
-    "0,-1": ["n", "s"], "1,0": ["e", "w"], "0,1": ["s", "n"], "-1,0": ["w", "e"]
-  } as const;
-  const fromPos = positions[from], toPos = positions[to];
-  if (!fromPos || !toPos) return false;
-  const delta = `${toPos[0] - fromPos[0]},${toPos[1] - fromPos[1]}` as keyof typeof directions;
-  const road = directions[delta];
-  return !!road && a.roads[road[0]] && b.roads[road[1]];
-};
+const adjacent = (s: GameState, from: string, to: string) => canTravelBetween(s.board, from, to);
 export function reducer(state: GameState, action: GameAction): GameState {
   const player = current(state);
   switch (action.type) {
