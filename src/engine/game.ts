@@ -1,5 +1,6 @@
 import { rollDice, meetsRequirement } from "./dice";
-import type { GameAction, GameState, Landscape } from "./types";
+import type { GameAction, GameState, Landscape, Player } from "./types";
+import { startingEggCount } from "./rules";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -12,11 +13,18 @@ const starters: Landscape[] = [
   { id: "south", name: "Soo", kind: "swamp", position: { x: 0, y: 1 }, roads: { n: true, e: false, s: false, w: true }, requirement: { nui: 1, varesejalg: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
   { id: "west", name: "Meeme", kind: "meeme", position: { x: -1, y: 0 }, roads: { n: true, e: true, s: false, w: false }, requirement: {}, points: 0, evilMark: false, looted: true, placeholder: true }
 ];
+const PLAYER_COLORS = ["#b64235", "#376caa", "#64834d", "#8b6394", "#c18a35"];
+
+export function createPlayers(names: string[]): Player[] {
+  const eggs = startingEggCount(names.length);
+  return names.map((name, index) => ({
+    id: `p${index + 1}`, name, color: PLAYER_COLORS[index],
+    position: "home", eggs, points: 0, eliminated: false
+  }));
+}
+
 export const initialState: GameState = {
-  players: [
-    { id: "p1", name: "Mängija 1", color: "#b64235", position: "home", eggs: 5, points: 0, eliminated: false },
-    { id: "p2", name: "Mängija 2", color: "#376caa", position: "home", eggs: 5, points: 0, eliminated: false }
-  ],
+  players: createPlayers(["Mängija 1", "Mängija 2"]),
   board: Object.fromEntries([home, ...starters].map(card => [card.id, card])),
   turnIndex: 0, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
   message: "Sinu käik. Vali ühendatud maastik, kuhu rännata.", round: 1
