@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseStartingPlayer, countUssisona, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
 import { meetsRequirement } from "../src/engine/dice";
-import { createPlayers, initialState } from "../src/engine/game";
+import { createGameState, createPlayers, initialState, reducer } from "../src/engine/game";
 import type { DieFace } from "../src/engine/types";
 
 const roll = (...faces: DieFace[]) => faces;
@@ -9,6 +9,18 @@ const roll = (...faces: DieFace[]) => faces;
 describe("verified original setup rules", () => {
   it.each([[2,5],[3,4],[4,3],[5,3]])("deals %i players %i owl eggs each", (players, eggs) => {
     expect(startingEggCount(players)).toBe(eggs);
+  });
+  it("creates games for every supported player count and rejects invalid starting seats", () => {
+    expect(createGameState(["A","B","C","D"]).players).toHaveLength(4);
+    expect(createGameState(["A","B","C","D","E"], 4).turnIndex).toBe(4);
+    expect(() => createGameState(["A","B"], 2)).toThrow(RangeError);
+  });
+  it("resets a game without losing its configured player roster", () => {
+    const fourPlayerGame = createGameState(["A","B","C","D"], 2);
+    const reset = reducer(fourPlayerGame, { type: "RESET" });
+    expect(reset.players.map(player => player.name)).toEqual(["A","B","C","D"]);
+    expect(reset.players.every(player => player.eggs === 3)).toBe(true);
+    expect(reset.turnIndex).toBe(0);
   });
   it("builds player state with the correct starting eggs", () => {
     expect(createPlayers(["A","B","C"]).map(player => player.eggs)).toEqual([4,4,4]);
