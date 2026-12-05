@@ -1,5 +1,6 @@
 import type { DieFace, Landscape, Player } from "./types";
 import { meetsRequirement } from "./dice";
+import { areRoadConnected } from "./board";
 
 export type EnemyApproach = "fight" | "escape";
 export type EnemyResult = "victory" | "escaped" | "lost";
@@ -53,16 +54,6 @@ export function resolveEnemyAttempt(
   return approach === "fight" ? "victory" : "escaped";
 }
 
-function connected(a: Landscape, b: Landscape): boolean {
-  if (!a.position || !b.position) return false;
-  const dx = b.position.x - a.position.x;
-  const dy = b.position.y - a.position.y;
-  if (dx === 0 && dy === -1) return a.roads.n && b.roads.s;
-  if (dx === 1 && dy === 0) return a.roads.e && b.roads.w;
-  if (dx === 0 && dy === 1) return a.roads.s && b.roads.n;
-  if (dx === -1 && dy === 0) return a.roads.w && b.roads.e;
-  return false;
-}
 
 /** Road-graph distance, measured in landscape cards. Unreachable players are omitted. */
 export function landscapeDistance(
@@ -77,7 +68,7 @@ export function landscapeDistance(
   while (queue.length) {
     const current = queue.shift()!;
     for (const candidate of Object.values(board)) {
-      if (visited.has(candidate.id) || !connected(board[current.id], candidate)) continue;
+      if (visited.has(candidate.id) || !areRoadConnected(board[current.id], candidate)) continue;
       if (candidate.id === toId) return current.distance + 1;
       visited.add(candidate.id);
       queue.push({ id: candidate.id, distance: current.distance + 1 });
