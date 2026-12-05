@@ -25,6 +25,7 @@ npm test
 - Official rune names: Ussisõna, Vibu, Nui, Kilp, Varesejalg and Muhu Mänd.
 - Verified setup rules: starting owl-egg allocation for 2–5 players and starting-player selection by Ussisõna count.
 - Pure rule helpers for one-use helper substitutions, enemy fight/escape checks and road-distance helper priority.
+- Base-game component manifest (80 cards) and a setup-deal routine following the printed order: owl eggs, Kodu, first four landscapes, then shuffle the remaining deck.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
 - A small placeholder board with road-aware movement, including returning to Kodu.
 - Basic landscape challenge resolution, point awards, Kurja Märk egg loss and turn rotation.
