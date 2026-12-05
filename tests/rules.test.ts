@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chooseStartingPlayer, countUssisona, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
 import { meetsRequirement } from "../src/engine/dice";
 import { createGameState, createPlayers, initialState, reducer } from "../src/engine/game";
+import { assertLedgerIntegrity } from "../src/engine/cardLedger";
 import type { DieFace } from "../src/engine/types";
 
 const roll = (...faces: DieFace[]) => faces;
@@ -9,6 +10,19 @@ const roll = (...faces: DieFace[]) => faces;
 describe("verified original setup rules", () => {
   it.each([[2,5],[3,4],[4,3],[5,3]])("deals %i players %i owl eggs each", (players, eggs) => {
     expect(startingEggCount(players)).toBe(eggs);
+  });
+  it("attaches a complete physical-card opening session to every new game", () => {
+    const game = createGameState(["A","B","C"]);
+    expect(Object.keys(game.cardLedger.cards)).toHaveLength(80);
+    expect(game.cardLedger.playerCards.p1).toHaveLength(4);
+    expect(game.openingLandscapeCardIds).toHaveLength(4);
+    expect(assertLedgerIntegrity(game.cardLedger)).toBe(true);
+  });
+  it("starts a fresh configured game through the reducer", () => {
+    const next = reducer(initialState, { type:"NEW_GAME", names:["A","B","C","D"], startingPlayerIndex:2 });
+    expect(next.players.map(player=>player.name)).toEqual(["A","B","C","D"]);
+    expect(next.turnIndex).toBe(2);
+    expect(next.cardLedger.playerCards.p4).toHaveLength(3);
   });
   it("creates games for every supported player count and rejects invalid starting seats", () => {
     expect(createGameState(["A","B","C","D"]).players).toHaveLength(4);
