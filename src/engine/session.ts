@@ -32,8 +32,9 @@ export function createOpeningSession(
   }
   const setup = prepareOpeningSetup(deck, playerIds, random);
   const openingBoard: Record<string, string> = { home: setup.home.id };
+  const openingSlots = ["north", "east", "south", "west"];
   setup.openingLandscapes.forEach((card, index) => {
-    openingBoard[`opening-${index + 1}`] = card.id;
+    openingBoard[openingSlots[index]] = card.id;
   });
   const dealt = createCardLedger(deck, openingBoard, setup.dealtEggs, setup.newCardsDeck.map(card => card.id));
   return {
