@@ -1,6 +1,6 @@
 import { useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
-import type { DieFace } from "../engine/types";
+import { DIE_FACES, type DieFace } from "../engine/types";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
