@@ -22,6 +22,9 @@ npm test
 - A rules engine separated from the React interface.
 - A typed game-state model, player state, landscape records and rune-die symbols.
 - Five-die rolls and up to two selected-die rerolls.
+- Official rune names: Ussisõna, Vibu, Nui, Kilp, Varesejalg and Muhu Mänd.
+- Verified setup rules: starting owl-egg allocation for 2–5 players and starting-player selection by Ussisõna count.
+- Pure rule helpers for one-use helper substitutions, enemy fight/escape checks and road-distance helper priority.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
 - A small placeholder board with road-aware movement, including returning to Kodu.
 - Basic landscape challenge resolution, point awards, Kurja Märk egg loss and turn rotation.
@@ -43,6 +46,8 @@ The following work remains before the prototype can be called rules-accurate:
 8. Add exact end-of-game handling and score calculation.
 9. Add automated rule tests and compare them against physical play.
 10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
+
+The official rule sheet is the source for verified mechanics. The current visible board and its card requirements remain placeholders until the physical card set is scanned and transcribed.
 
 ## Source and artwork
 
