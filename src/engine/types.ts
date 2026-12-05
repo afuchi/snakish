@@ -1,4 +1,4 @@
-export const DIE_FACES = ["uss", "rist", "oda", "silm", "oks", "muhu-mänd"] as const;
+export const DIE_FACES = ["ussisona", "vibu", "nui", "kilp", "varesejalg", "muhu-mand"] as const;
 export type DieFace = typeof DIE_FACES[number];
 export type PlayerId = string;
 export type LandscapeKind = "home" | "forest" | "village" | "swamp" | "meeme" | "unknown";
