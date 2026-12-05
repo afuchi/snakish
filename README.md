@@ -2,6 +2,15 @@
 
 A responsive browser prototype for a digital adaptation of the Estonian board game **Mees, kes teadis ussisõnu**.
 
+
+## GitHub Pages
+
+The site is deployed from the `main` branch by `.github/workflows/pages.yml`:
+
+https://afuchi.github.io/snakish/
+
+Repository Pages must use **GitHub Actions** as its build and deployment source (Settings → Pages → Build and deployment → Source).
+
 ## Run locally
 
 ```bash
