@@ -7,9 +7,9 @@ const home: Landscape = {
   requirement: {}, points: 0, evilMark: false, looted: true
 };
 const starters: Landscape[] = [
-  { id: "north", name: "Põhja mets", kind: "forest", roads: { n: false, e: true, s: true, w: false }, requirement: { uss: 1, oks: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
-  { id: "east", name: "Küla", kind: "village", roads: { n: false, e: false, s: true, w: true }, requirement: { rist: 1, silm: 1 }, points: 2, evilMark: true, looted: false, placeholder: true },
-  { id: "south", name: "Soo", kind: "swamp", roads: { n: true, e: false, s: false, w: true }, requirement: { oda: 1, oks: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
+  { id: "north", name: "Põhja mets", kind: "forest", roads: { n: false, e: true, s: true, w: false }, requirement: { ussisona: 1, varesejalg: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
+  { id: "east", name: "Küla", kind: "village", roads: { n: false, e: false, s: true, w: true }, requirement: { vibu: 1, kilp: 1 }, points: 2, evilMark: true, looted: false, placeholder: true },
+  { id: "south", name: "Soo", kind: "swamp", roads: { n: true, e: false, s: false, w: true }, requirement: { nui: 1, varesejalg: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
   { id: "west", name: "Meeme", kind: "meeme", roads: { n: true, e: true, s: false, w: false }, requirement: {}, points: 0, evilMark: false, looted: true, placeholder: true }
 ];
 export const initialState: GameState = {
