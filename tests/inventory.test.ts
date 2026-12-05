@@ -3,7 +3,7 @@ import {createCardLedger} from "../src/engine/cardLedger";
 import {playerInventory,spendHelper,unusedHelpers} from "../src/engine/inventory";
 describe("player card inventory",()=>{
  it("lists owned cards and does not activate placeholders",()=>{
-  const ledger=createCardLedger([{id:"h",kind:"helper"},{id:"egg",kind:"owl-egg"}],{}, {p1:["h","egg"]});
+  const ledger=createCardLedger([{id:"h",kind:"helper",placeholder:true},{id:"egg",kind:"owl-egg"}],{}, {p1:["h","egg"]});
   expect(playerInventory(ledger,"p1")).toHaveLength(2);
   expect(spendHelper(ledger,"h","p1").ok).toBe(false);
   expect(unusedHelpers(ledger,"p1")).toEqual([]);
