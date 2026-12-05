@@ -1,4 +1,4 @@
-import type { DeckCardKind, SetupDeckCard } from "./setup";
+import type { SetupDeckCard } from "./setup";
 
 export type CardZone =
   | { kind: "new-cards" }
