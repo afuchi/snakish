@@ -38,6 +38,7 @@ export function parseGameSave(source: string): GameState | null {
 
   if (!isRecord(value.cardLedger)) return null;
   if (!isRecord(value.cardLedger.pointsCards)) value.cardLedger.pointsCards = {};
+  if (!Array.isArray(value.cardLedger.revealedCards)) value.cardLedger.revealedCards = [];
   try {
     assertLedgerIntegrity(value.cardLedger as never);
   } catch { return null; }
