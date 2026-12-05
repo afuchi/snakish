@@ -30,7 +30,7 @@ export function parseGameSave(source: string): GameState | null {
       !Number.isInteger(value.rerollsLeft) || Number(value.rerollsLeft) < 0 ||
       !Number.isInteger(value.round) || Number(value.round) < 1 ||
       typeof value.message !== "string" ||
-      (value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
+      (value.pendingCardId !== undefined && value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
       (value.challengeTarget !== null && typeof value.challengeTarget !== "string") ||
       typeof value.homeCardId !== "string" ||
       !Array.isArray(value.openingLandscapeCardIds) ||
