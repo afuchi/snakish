@@ -1,2 +1,59 @@
-# snakish
-snakish
+# Snakish
+
+A responsive browser prototype for a digital adaptation of the Estonian board game **Mees, kes teadis ussisõnu**.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+Production build and tests:
+
+```bash
+npm run build
+npm test
+```
+
+## Current foundation
+
+- React + TypeScript + Vite.
+- A rules engine separated from the React interface.
+- A typed game-state model, player state, landscape records and rune-die symbols.
+- Five-die rolls and up to two selected-die rerolls.
+- Requirement matching, including the two-Muhu-Mänd substitution rule.
+- A small placeholder board with road-aware movement, including returning to Kodu.
+- Basic landscape challenge resolution, point awards, Kurja Märk egg loss and turn rotation.
+- Responsive desktop/mobile layout.
+
+## Deliberately incomplete
+
+This is an early engine/UI scaffold, **not yet a faithful playable implementation**. The four starting landscapes, names, requirements, points, roads and evil-mark placement currently shown in the interface are test placeholders, not transcribed official card data.
+
+The following work remains before the prototype can be called rules-accurate:
+
+1. Transcribe the physical game's complete card set and all six die faces from scans.
+2. Confirm setup, starting-player procedure and starting egg counts against the full rule sheet.
+3. Implement the actual landscape-card movement and board-expansion procedure.
+4. Implement the complete new-card deck and every card effect.
+5. Implement enemy fight/escape rules, including switching approach during the roll sequence.
+6. Implement helper-card use, player-to-player help, distance priority and card ownership.
+7. Implement all special landscapes, Meeme's full effect and egg-substitute landscapes.
+8. Add exact end-of-game handling and score calculation.
+9. Add automated rule tests and compare them against physical play.
+10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
+
+## Source and artwork
+
+The physical game and the official rule sheet are the authority for game data. Scanned artwork and card text can be added under `src/assets/` and `src/data/` after they are supplied and transcribed. Placeholder graphics must remain clearly marked until replaced.
+
+Confirm the necessary rights before distributing original game artwork or a public/commercial adaptation.
+
+## Project structure
+
+- `src/engine/` — rules and state transitions.
+- `src/ui/` — responsive game interface.
+- `src/data/` — verified card catalogue will live here.
+- `src/assets/` — scanned and prepared artwork will live here.
+- `tests/` — rules-engine tests.
