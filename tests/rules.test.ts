@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { chooseStartingPlayer, countUssisona, landscapeDistance, nearestHelperCandidates, resolveEnemyAttempt, startingEggCount, substituteDieFace } from "../src/engine/rules";
 import { meetsRequirement } from "../src/engine/dice";
-import { initialState } from "../src/engine/game";
+import { createPlayers, initialState } from "../src/engine/game";
 import type { DieFace } from "../src/engine/types";
 
 const roll = (...faces: DieFace[]) => faces;
@@ -9,6 +9,10 @@ const roll = (...faces: DieFace[]) => faces;
 describe("verified original setup rules", () => {
   it.each([[2,5],[3,4],[4,3],[5,3]])("deals %i players %i owl eggs each", (players, eggs) => {
     expect(startingEggCount(players)).toBe(eggs);
+  });
+  it("builds player state with the correct starting eggs", () => {
+    expect(createPlayers(["A","B","C"]).map(player => player.eggs)).toEqual([4,4,4]);
+    expect(createPlayers(["A","B","C","D","E"]).map(player => player.eggs)).toEqual([3,3,3,3,3]);
   });
   it("rejects player counts outside the printed 2–5 range", () => {
     expect(() => startingEggCount(1)).toThrow(RangeError);
