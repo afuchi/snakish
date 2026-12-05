@@ -57,3 +57,16 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 @media(max-width:650px){.card-library-stats{grid-template-columns:repeat(3,1fr)}.card-library-filters{grid-template-columns:1fr 1fr}.card-library-filters input{grid-column:1/-1}.card-library-footer{align-items:flex-start;flex-direction:column}.card-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .catalog-template-link{display:inline-flex;margin:12px 0 2px;color:#55734a;font-size:12px;text-decoration:underline;text-underline-offset:3px}.catalog-template-link:hover{color:#344c2d}
+
+.catalog-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0}
+.catalog-tools .catalog-template-link{margin:0}
+.catalog-import-button{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #aa9565;border-radius:7px;background:#f5edcf;box-shadow:0 2px 0 #c6b58c;font-size:11px;cursor:pointer}
+.catalog-import-button:hover{background:#fff8df}
+.catalog-import-button input{max-width:180px;font:10px Literata,Georgia,serif}
+.catalog-report{display:grid;gap:7px;margin:10px 0 14px;padding:11px 13px;border:1px solid #bba879;border-radius:7px;background:#e8dfbb;font-size:12px}
+.catalog-report.valid{border-color:#789264;background:#e2e9ce}
+.catalog-report.invalid{border-color:#b87863;background:#f1dfd2}
+.catalog-report ul{margin:0;padding-left:19px;max-height:180px;overflow:auto}
+.catalog-report li{margin:3px 0;overflow-wrap:anywhere}
+.catalog-report small{font-size:10px;color:#806b43}
+@media(max-width:560px){.catalog-tools{align-items:stretch;flex-direction:column}.catalog-import-button{justify-content:space-between}.catalog-import-button input{max-width:55%}}
