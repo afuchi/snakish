@@ -38,10 +38,6 @@ export function createGameState(names: string[], startingPlayerIndex = 0): GameS
 }
 
 export const initialState: GameState = createGameState(["Mängija 1", "Mängija 2"]);
-  board: Object.fromEntries([home, ...starters].map(card => [card.id, card])),
-  turnIndex: 0, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
-  message: "Sinu käik. Vali ühendatud maastik, kuhu rännata.", round: 1
-};
 const current = (s: GameState) => s.players[s.turnIndex];
 const adjacent = (s: GameState, from: string, to: string) => canTravelBetween(s.board, from, to);
 export function reducer(state: GameState, action: GameAction): GameState {
