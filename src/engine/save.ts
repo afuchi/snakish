@@ -1,7 +1,7 @@
 import { assertLedgerIntegrity } from "./cardLedger";
 import { DIE_FACES, type GameState } from "./types";
 
-const phases = ["travel", "challenge", "snatch", "finished"] as const;
+const phases = ["travel", "challenge", "snatch", "meeme", "finished"] as const;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
