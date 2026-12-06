@@ -136,7 +136,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
         message: action.approach === "fight" ? "Valisid võitluse. Võid otsuse täringute veeretamise ajal muuta." : "Valisid põgenemise. Võid otsuse täringute veeretamise ajal muuta." };
     }
     case "RESOLVE_CHALLENGE": {
-      if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || !state.dice.length) return state;
+      if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || state.dice.length !== 5) return state;
       const target = state.board[state.challengeTarget];
       const success = meetsRequirement(state.dice, target.requirement);
       if (success) {
