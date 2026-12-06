@@ -108,7 +108,7 @@ export function parseGameSave(source: string): GameState | null {
 
   const cardLedger = value.cardLedger as Record<string, any>;
   const pendingCardId = typeof value.pendingCardId === "string" ? value.pendingCardId : null;
-  const pendingCard = pendingCardId && isRecord(cardLedger.cards) ? cardLedger.cards[pendingCardId] : null;
+  const pendingCard = pendingCardId && isRecord(cardLedger.cards) ? (cardLedger.cards as Record<string, any>)[pendingCardId] : null;
   const revealedCards = cardLedger.revealedCards as string[];
   const playerIds = new Set((value.players as Array<{id:string}>).map(player => player.id));
   if (playerIds.size !== value.players.length ||
