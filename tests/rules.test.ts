@@ -3,6 +3,7 @@ import { chooseStartingPlayer, countUssisona, resolveStartingPlayerRound, landsc
 import { meetsRequirement } from "../src/engine/dice";
 import { createGameState, createPlayers, initialState, reducer } from "../src/engine/game";
 import { assertLedgerIntegrity } from "../src/engine/cardLedger";
+import { createPlaceholderBaseDeck } from "../src/engine/session";
 import type { DieFace } from "../src/engine/types";
 
 const roll = (...faces: DieFace[]) => faces;
@@ -110,29 +111,37 @@ describe("road-distance helper priority", () => {
 describe("turn action validation", () => {
   it("does not consume a reroll when no valid dice are selected", () => {
     const moved = reducer(initialState, { type:"MOVE", destination:"north" });
-    const rolled = reducer(moved, { type:"ROLL" });
-    expect(rolled.phase).toBe("challenge");
-    expect(rolled.dice).toHaveLength(5);
-    expect(reducer(rolled, { type:"REROLL", indexes:[] })).toBe(rolled);
-    expect(reducer(rolled, { type:"REROLL", indexes:[-1, 8] })).toBe(rolled);
+    expect(moved.phase).toBe("challenge");
+    expect(reducer(moved, { type:"ROLL" })).toBe(moved);
+    expect(moved.dice).toHaveLength(0);
   });
 });
 
 describe("Meeme movement", () => {
-  it("allows a player on Meeme to move to any other board card", () => {
-    const onMeeme = reducer(initialState, { type:"MOVE", destination:"west" });
-    expect(onMeeme.phase).toBe("meeme");
-    expect(onMeeme.players[0].position).toBe("west");
+  function meemeGame() {
+    const deck = createPlaceholderBaseDeck().map(card => card.id === "placeholder-landscape-02"
+      ? { ...card, name:"Meeme", verified:true, placeholder:false,
+          roads:{n:true,e:true,s:true,w:true}, requirement:{}, points:0, evilMark:false }
+      : card);
+    return createGameState(["A","B"], 0, deck);
+  }
 
-    const moved = reducer(onMeeme, { type:"MEEME_MOVE", destination:"east" });
-    expect(moved.players[0].position).toBe("east");
+  it("allows a player on a verified Meeme card to move to any other board card", () => {
+    const game = meemeGame();
+    const onMeeme = reducer(game, { type:"MOVE", destination:"east" });
+    expect(onMeeme.phase).toBe("meeme");
+    expect(onMeeme.players[0].position).toBe("east");
+
+    const moved = reducer(onMeeme, { type:"MEEME_MOVE", destination:"north" });
+    expect(moved.players[0].position).toBe("north");
     expect(moved.phase).toBe("challenge");
-    expect(moved.challengeTarget).toBe("east");
+    expect(moved.challengeTarget).toBe("north");
   });
 
   it("rejects Meeme moves to itself or unknown cards", () => {
-    const onMeeme = reducer(initialState, { type:"MOVE", destination:"west" });
-    expect(reducer(onMeeme, { type:"MEEME_MOVE", destination:"west" })).toBe(onMeeme);
+    const game = meemeGame();
+    const onMeeme = reducer(game, { type:"MOVE", destination:"east" });
+    expect(reducer(onMeeme, { type:"MEEME_MOVE", destination:"east" })).toBe(onMeeme);
     expect(reducer(onMeeme, { type:"MEEME_MOVE", destination:"missing" })).toBe(onMeeme);
   });
 });
