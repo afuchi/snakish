@@ -98,3 +98,57 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 .encounter-art{display:block;width:100%;max-height:210px;object-fit:contain;margin:8px auto;border:1px solid #c7b78d;border-radius:7px;background:#e8dfbb}
 
 .helper-use{grid-column:1/-1;font-size:10px;padding:6px;margin-top:3px}
+
+
+/* Physical component styling: coloured wooden hat-pawns and ivory rune dice. */
+.wood-pawn{
+  position:relative;display:inline-block;flex:0 0 auto;width:19px;height:23px;
+  border:1px solid #554b35;border-radius:48% 48% 42% 42%;
+  background-image:linear-gradient(105deg,#ffffff55 0%,transparent 34%,#241b1633 100%);
+  box-shadow:inset 1px 1px 2px #ffffff66,inset -2px -2px 3px #241b1633,0 2px 3px #342b1e66;
+  transform:translateY(2px);
+}
+.wood-pawn:before{
+  content:"";position:absolute;left:-3px;top:-3px;width:23px;height:4px;
+  border:1px solid #554b35;border-radius:3px;background:inherit;
+  box-shadow:0 1px 1px #241b1644;
+}
+.wood-pawn:after{
+  content:"";position:absolute;left:4px;top:-8px;width:9px;height:6px;
+  border:1px solid #554b35;border-radius:3px 3px 1px 1px;
+  background:inherit;box-shadow:inset 1px 1px 1px #ffffff66;
+}
+.player-row .wood-pawn{width:20px;height:23px;margin:0 3px 0 1px}
+.pawn-stack .wood-pawn{width:15px;height:18px;margin-top:5px;border-color:#554b35}
+.pawn-stack .wood-pawn:before{left:-2px;top:-2px;width:18px;height:3px}
+.pawn-stack .wood-pawn:after{left:3px;top:-6px;width:7px;height:4px}
+.player-row{border-radius:5px;padding:8px 7px;transition:background .15s}
+.player-row.is-active{background:#e8dfbb;box-shadow:inset 3px 0 #66814d}
+.player-row.is-eliminated{opacity:.55}
+.dice-row{gap:8px}
+.die{
+  position:relative;aspect-ratio:1/1;border:1px solid #a99a73;border-radius:5px;
+  background-color:#e9dfc4;
+  background-image:linear-gradient(145deg,#fffdf0 0%,#f2e9cf 48%,#d7c9a7 100%),repeating-linear-gradient(0deg,#806f4c08 0 1px,transparent 1px 4px);
+  box-shadow:inset 1px 1px 2px #ffffffcc,inset -2px -2px 3px #8d795044,0 3px 0 #b8a982,0 4px 6px #51442b33;
+  padding:4px;display:grid;place-items:center;overflow:hidden;
+}
+.die:after{
+  content:"";position:absolute;inset:4px;border:1px solid #ffffff55;border-radius:3px;pointer-events:none;
+}
+.die b{
+  position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;
+  color:#66583d;font-family:Georgia,serif;font-size:clamp(29px,3.8vw,42px);
+  line-height:1;text-shadow:0 1px 0 #fff8df,0 -1px 0 #6c5a3b55;
+  filter:drop-shadow(0 1px 0 #fff8df);
+}
+.die.selected{
+  background-color:#d6dfb4;border-color:#657d4b;
+  box-shadow:inset 1px 1px 2px #ffffffaa,inset -2px -2px 3px #657d4b44,0 4px 0 #667a4c,0 6px 8px #51442b33;
+  transform:translateY(-3px) rotate(-2deg);
+}
+.die.empty{color:#aa9a73;background-color:#e5dcc3}
+@media(max-width:560px){
+  .die b{font-size:clamp(26px,8vw,36px)}
+  .wood-pawn{transform:scale(.92) translateY(2px)}
+}
