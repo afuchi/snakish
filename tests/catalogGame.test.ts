@@ -6,7 +6,7 @@ import { createPlaceholderBaseDeck } from "../src/engine/session";
 describe("transcribed card catalogue in new games", () => {
   it("uses verified opening landscape names, roads, tasks and physical IDs", () => {
     const deck = createPlaceholderBaseDeck().map((card, index) => {
-      if (card.kind !== "landscape" || index > 3) return card;
+      if (card.kind !== "landscape" || index > 4) return card;
       return {
         ...card,
         name: `Test Landscape ${index + 1}`,
@@ -15,7 +15,7 @@ describe("transcribed card catalogue in new games", () => {
         roads: { n: true, e: false, s: false, w: false },
         requirement: { ussisona: 2 },
         points: 3,
-        evilMark: index === 1
+        evilMark: index === 2
       };
     });
     const game = createGameState(["A", "B"], 0, deck);
@@ -32,7 +32,7 @@ describe("transcribed card catalogue in new games", () => {
 
   it("recognizes the verified Meeme landscape from its transcribed name", () => {
     const deck = createPlaceholderBaseDeck().map((card, index) =>
-      card.kind === "landscape" && index === 1
+      card.kind === "landscape" && index === 2
         ? { ...card, name: "Meeme", verified: true, placeholder: false,
             roads: { n: true, e: true, s: true, w: true },
             requirement: {}, points: 0, evilMark: false }
