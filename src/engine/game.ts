@@ -118,6 +118,11 @@ export function reducer(state: GameState, action: GameAction): GameState {
     }
     case "USE_HELPER": {
       if ((state.phase !== "challenge" && state.phase !== "enemy") || state.dice.length !== 5) return state;
+      if (state.phase === "challenge" && (!state.challengeTarget || state.board[state.challengeTarget]?.placeholder)) return state;
+      if (state.phase === "enemy") {
+        const enemy = state.pendingCardId ? state.cardLedger.cards[state.pendingCardId] : null;
+        if (!enemy || enemy.kind !== "enemy" || !enemy.verified || enemy.placeholder) return state;
+      }
       const used = useHelperForDie(state.cardLedger, action.helperCardId, player.id, state.dice, action.dieIndex);
       if (!used.ok) return state;
       return { ...state, cardLedger: used.ledger, dice: used.dice,
