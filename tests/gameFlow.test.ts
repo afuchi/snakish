@@ -112,6 +112,22 @@ describe("Rabamine landscape placement", () => {
   });
 });
 
+describe("landscape challenge validation", () => {
+  it("does not resolve a challenge with an incomplete dice roll", () => {
+    const state = createGameState(["A","B"]);
+    const challenge = {
+      ...state,
+      phase:"challenge" as const,
+      challengeTarget:"north",
+      board:{...state.board,north:{...state.board.north,placeholder:false,requirement:{ussisona:1}}},
+      dice:["ussisona"] as DieFace[]
+    };
+    const next = reducer(challenge,{type:"RESOLVE_CHALLENGE"});
+    expect(next).toBe(challenge);
+    expect(next.phase).toBe("challenge");
+  });
+});
+
 describe("verified enemy encounters", () => {
   function enemyGame() {
     const deck = createPlaceholderBaseDeck().map(card => card.kind === "enemy"
