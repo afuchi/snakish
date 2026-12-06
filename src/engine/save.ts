@@ -15,10 +15,12 @@ function isStringArrayRecord(value: unknown): value is Record<string, string[]> 
 
 function isLandscape(value: unknown, key: string): boolean {
   if (!isRecord(value) || value.id !== key || typeof value.name !== "string" ||
-      !["home", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind)) ||
-      !isRecord(value.roads) || !["n", "e", "s", "w"].every(side => typeof value.roads[side] === "boolean") ||
-      !isRecord(value.requirement) ||
-      !Object.entries(value.requirement).every(([face, count]) =>
+      !["home", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind))) return false;
+  const roads = value.roads;
+  const requirement = value.requirement;
+  if (!isRecord(roads) || !["n", "e", "s", "w"].every(side => typeof roads[side] === "boolean") ||
+      !isRecord(requirement) ||
+      !Object.entries(requirement).every(([face, count]) =>
         (DIE_FACES as readonly string[]).includes(face) && Number.isInteger(count) && Number(count) > 0
       ) ||
       typeof value.points !== "number" || !Number.isFinite(value.points) || value.points < 0 ||
