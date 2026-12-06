@@ -283,3 +283,15 @@ button:hover:not(:disabled){background:linear-gradient(#fff9e6,#eee3c5)}
   .scene-tree-two{left:35px}
   .owl-egg-token{width:25px;height:25px}
 }
+
+
+.library-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}.library-tabs button{font-size:11px;padding:8px 13px}
+.scan-gallery-note{font-size:11px;color:#806b43;line-height:1.5;margin:8px 0 12px}
+.scan-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
+.scan-thumb{display:flex;flex-direction:column;gap:5px;padding:5px;min-width:0;background:#f8f0d4;border:1px solid #c6b88d;border-radius:4px;text-align:left}
+.scan-thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#d8cfad}
+.scan-thumb span{font-size:9px;overflow-wrap:anywhere;color:#66583d}
+.scan-preview{position:fixed;inset:0;z-index:40;background:#17160feF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:45px 18px 18px;color:#f8f0d4}
+.scan-preview img{max-width:min(92vw,900px);max-height:82vh;object-fit:contain;box-shadow:0 10px 40px #0009}
+.scan-preview strong{font-size:12px}.scan-preview-close{position:absolute;top:15px;right:18px;background:#eee4c3;color:#29251d}
+@media(max-width:560px){.scan-gallery{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.scan-thumb{padding:3px}.scan-thumb span{font-size:8px}}
