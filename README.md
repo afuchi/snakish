@@ -56,13 +56,13 @@ npm test
 - Downloadable 80-card JSON transcription template and strict import/export utilities that preserve physical card IDs and reject incomplete or mismatched verified data.
 - Shared coordinate-based board graph for movement, helper distance and UI destination highlights; validated 2–5 player game-state factory.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
-- A small placeholder board with road-aware movement, including returning to Kodu.
+- A generic placeholder board with road-aware movement, including returning to Kodu; unscanned challenge actions are blocked rather than resolved against invented card data.
 - Basic landscape challenge resolution, point awards, Kurja Märk egg loss and turn rotation.
 - Responsive desktop/mobile layout.
 
 ## Deliberately incomplete
 
-This is an early engine/UI scaffold, **not yet a faithful playable implementation**. The four starting landscapes, names, requirements, points, roads and evil-mark placement currently shown in the interface are test placeholders, not transcribed official card data.
+This is an early engine/UI scaffold, **not yet a faithful playable implementation**. The four opening slots use generic, clearly marked placeholder cards with temporary road connectivity only. Challenge actions stay disabled until a verified physical landscape card is imported. No placeholder name, task, point value, evil mark or Meeme identity is treated as official data.
 
 The following work remains before the prototype can be called rules-accurate:
 
@@ -84,7 +84,7 @@ The Card Library also accepts a completed JSON template for validation. It repor
 
 The card ledger preserves transcribed card fields alongside each physical card identity. Verified opening landscapes are rotated to connect to Kodu. Full landscape placement for cards drawn during Rabamine, enemy resolution and helper use in the main turn reducer remain to be integrated.
 
-The official rule sheet is the source for verified mechanics. The current visible board and its card requirements remain placeholders until the physical card set is scanned and transcribed.
+The official rule sheet is the source for verified mechanics. The current visible board remains a generic placeholder until the physical card set is scanned and transcribed. Imported verified landscape data drives the opening board and is saved locally for subsequent games.
 
 ## Source and artwork
 
