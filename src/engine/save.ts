@@ -1,7 +1,7 @@
 import { assertLedgerIntegrity } from "./cardLedger";
 import { DIE_FACES, type GameState } from "./types";
 
-const phases = ["travel", "challenge", "snatch", "meeme", "pending-card", "finished"] as const;
+const phases = ["travel", "challenge", "enemy", "snatch", "meeme", "pending-card", "finished"] as const;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -86,6 +86,7 @@ export function parseGameSave(source: string): GameState | null {
       !Number.isInteger(value.round) || Number(value.round) < 1 ||
       typeof value.message !== "string" ||
       (value.pendingCardId !== undefined && value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
+      (value.enemyApproach !== null && value.enemyApproach !== "fight" && value.enemyApproach !== "escape") ||
       (value.challengeTarget !== null && typeof value.challengeTarget !== "string") ||
       typeof value.homeCardId !== "string" ||
       !Array.isArray(value.openingLandscapeCardIds) ||
@@ -94,6 +95,7 @@ export function parseGameSave(source: string): GameState | null {
 
   if (!isRecord(value.cardLedger)) return null;
   if (value.pendingCardId === undefined) value.pendingCardId = null;
+  if (value.enemyApproach === undefined) value.enemyApproach = null;
   if (!isRecord(value.cardLedger.pointsCards)) value.cardLedger.pointsCards = {};
   if (!Array.isArray(value.cardLedger.revealedCards)) value.cardLedger.revealedCards = [];
   if (!Object.entries(value.board).every(([key, card]) => isLandscape(card, key)) ||
@@ -105,7 +107,8 @@ export function parseGameSave(source: string): GameState | null {
   const playerIds = new Set((value.players as Array<{id:string}>).map(player => player.id));
   if (playerIds.size !== value.players.length ||
       (value.phase === "challenge" && (!value.challengeTarget || !value.board[value.challengeTarget])) ||
-      (value.phase === "pending-card" && (!value.pendingCardId || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId)))) return null;
+      (value.phase === "pending-card" && (!value.pendingCardId || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId))) ||
+      (value.phase === "enemy" && (!value.pendingCardId || !value.enemyApproach || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId)))) return null;
 
   return value as unknown as GameState;
 }
