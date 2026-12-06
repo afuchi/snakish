@@ -12,11 +12,12 @@ const home: Landscape = {
   roads: { n: true, e: true, s: true, w: true },
   requirement: {}, points: 0, evilMark: false, looted: true
 };
+const placeholderRoads = { n: true, e: true, s: true, w: true };
 const starters: Landscape[] = [
-  { id: "north", name: "Põhja mets", kind: "forest", position: { x: 0, y: -1 }, roads: { n: false, e: true, s: true, w: false }, requirement: { ussisona: 1, varesejalg: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
-  { id: "east", name: "Küla", kind: "village", position: { x: 1, y: 0 }, roads: { n: false, e: false, s: true, w: true }, requirement: { vibu: 1, kilp: 1 }, points: 2, evilMark: true, looted: false, placeholder: true },
-  { id: "south", name: "Soo", kind: "swamp", position: { x: 0, y: 1 }, roads: { n: true, e: false, s: false, w: true }, requirement: { nui: 1, varesejalg: 1 }, points: 1, evilMark: false, looted: false, placeholder: true },
-  { id: "west", name: "Meeme", kind: "meeme", position: { x: -1, y: 0 }, roads: { n: true, e: true, s: false, w: false }, requirement: {}, points: 0, evilMark: false, looted: true, placeholder: true }
+  { id: "north", name: "Maastik (skannimata)", kind: "landscape", position: { x: 0, y: -1 }, roads: { ...placeholderRoads }, requirement: {}, points: 0, evilMark: false, looted: false, placeholder: true },
+  { id: "east", name: "Maastik (skannimata)", kind: "landscape", position: { x: 1, y: 0 }, roads: { ...placeholderRoads }, requirement: {}, points: 0, evilMark: false, looted: false, placeholder: true },
+  { id: "south", name: "Maastik (skannimata)", kind: "landscape", position: { x: 0, y: 1 }, roads: { ...placeholderRoads }, requirement: {}, points: 0, evilMark: false, looted: false, placeholder: true },
+  { id: "west", name: "Maastik (skannimata)", kind: "landscape", position: { x: -1, y: 0 }, roads: { ...placeholderRoads }, requirement: {}, points: 0, evilMark: false, looted: false, placeholder: true }
 ];
 const PLAYER_COLORS = ["#b64235", "#376caa", "#64834d", "#8b6394", "#c18a35"];
 
@@ -39,7 +40,7 @@ export function createGameState(names: string[], startingPlayerIndex = 0, deck: 
     const cardId = index === 0 ? session.homeCardId : session.openingLandscapeCardIds[index - 1];
     const definition = cardById.get(cardId);
     if (index === 0) {
-      return { ...fallback, cardId, name: definition?.name ?? fallback.name,
+      return { ...fallback, cardId, name: definition?.verified && !definition.placeholder && definition.name ? definition.name : fallback.name,
         printedText: definition?.verified && !definition.placeholder ? definition.printedText : undefined,
         artAsset: definition?.verified && !definition.placeholder ? definition.artAsset : undefined,
         roads: definition?.verified && !definition.placeholder && definition.roads ? { ...definition.roads } : { ...fallback.roads } };
@@ -93,10 +94,10 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return { ...state, players, phase: "challenge", challengeTarget: destination.id, dice: [], rerollsLeft: 2, message: `Liikusid Meeme abil asukohta: ${destination.name}. Täida selle ülesanne!` };
     }
     case "ROLL":
-      if (state.phase !== "challenge" || state.dice.length) return state;
+      if (state.phase !== "challenge" || state.dice.length || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder) return state;
       return { ...state, dice: rollDice(), message: "Täringud veeretatud. Soovi korral jäta sobivad sümbolid alles ja veereta teisi uuesti." };
     case "REROLL": {
-      if (state.phase !== "challenge" || !state.dice.length || state.rerollsLeft <= 0) return state;
+      if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || !state.dice.length || state.rerollsLeft <= 0) return state;
       const valid = [...new Set(action.indexes)].filter(i => Number.isInteger(i) && i >= 0 && i < state.dice.length);
       if (!valid.length) return state;
       const dice = [...state.dice];
@@ -105,7 +106,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return { ...state, dice, rerollsLeft: state.rerollsLeft - 1, message: "Uus vise tehtud." };
     }
     case "RESOLVE_CHALLENGE": {
-      if (state.phase !== "challenge" || !state.challengeTarget || !state.dice.length) return state;
+      if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || !state.dice.length) return state;
       const target = state.board[state.challengeTarget];
       const success = meetsRequirement(state.dice, target.requirement);
       if (success) {
