@@ -38,11 +38,12 @@ export interface GameState {
   players: Player[];
   board: Record<string, Landscape>;
   turnIndex: number;
-  phase: "travel" | "challenge" | "snatch" | "meeme" | "pending-card" | "finished";
+  phase: "travel" | "challenge" | "enemy" | "snatch" | "meeme" | "pending-card" | "finished";
   dice: DieFace[];
   rerollsLeft: number;
   challengeTarget: string | null;
   pendingCardId: string | null;
+  enemyApproach: "fight" | "escape" | null;
   message: string;
   round: number;
 }
@@ -54,5 +55,7 @@ export type GameAction =
   | { type: "RESOLVE_CHALLENGE" }
   | { type: "END_SNATCH" }
   | { type: "PLACE_LANDSCAPE"; x: number; y: number; quarterTurns: number }
+  | { type: "CHOOSE_ENEMY_APPROACH"; approach: "fight" | "escape" }
+  | { type: "RESOLVE_ENEMY" }
   | { type: "RESET" }
   | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] };
