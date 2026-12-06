@@ -140,7 +140,7 @@ describe("verified enemy encounters", () => {
   it("discards an escaped enemy without taking an owl egg", () => {
     const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
     const escape = reducer(drawn,{type:"CHOOSE_ENEMY_APPROACH",approach:"escape"});
-    const rolled = { ...escape, dice:["varesejalg","nui","kilp","vibu","ussisona"] as const };
+    const rolled = { ...escape, dice:["varesejalg","nui","kilp","vibu","ussisona"] as DieFace[] };
     const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
     expect(next.cardLedger.usedCards).toContain(drawn.pendingCardId);
     expect(next.players[0].eggs).toBe(drawn.players[0].eggs);
@@ -152,7 +152,7 @@ describe("verified enemy encounters", () => {
   it("discards a failed enemy and one egg while leaving the pawn on its landscape", () => {
     const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
     const onLandscape = { ...drawn, players:drawn.players.map((p,i)=>i===0?{...p,position:"north"}:p) };
-    const rolled = { ...onLandscape, dice:["vibu","nui","kilp","vibu","nui"] as const };
+    const rolled = { ...onLandscape, dice:["vibu","nui","kilp","vibu","nui"] as DieFace[] };
     const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
     expect(next.players[0].position).toBe("north");
     expect(next.players[0].eggs).toBe(drawn.players[0].eggs-1);
