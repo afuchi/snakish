@@ -54,6 +54,16 @@ export default function App() {
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const pendingCard = game.pendingCardId ? game.cardLedger.cards[game.pendingCardId] : null;
   const reachable = useMemo(() => connectedLandscapeIds(game.board, player.position).map(id => game.board[id]), [game.board, player.position]);
+  const boardCards = useMemo(() => Object.values(game.board), [game.board]);
+  const boardBounds = useMemo(() => {
+    const xs = boardCards.map(card => card.position?.x ?? 0);
+    const ys = boardCards.map(card => card.position?.y ?? 0);
+    return {
+      minX: Math.min(...xs), minY: Math.min(...ys),
+      columns: Math.max(...xs) - Math.min(...xs) + 1,
+      rows: Math.max(...ys) - Math.min(...ys) + 1
+    };
+  }, [boardCards]);
   const rollCounts = Object.fromEntries(DIE_FACES.map(face => [face, game.dice.filter(d => d === face).length]));
   const toggle = (i: number) => setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
   const startOrder = startingRollOrder.length ? startingRollOrder : playerNames.map((_,index)=>index);
@@ -101,12 +111,12 @@ export default function App() {
     <section className="status-row"><div><span className="eyebrow">KÄIK</span><strong>{game.round}</strong></div><div><span className="eyebrow">MÄNGIJA</span><strong style={{ color: player.color }}>{player.name}</strong></div><div><span className="eyebrow">FAAS</span><strong>{({travel:"Rändamine",challenge:"Ülesanne",snatch:"Rabamine",meeme:"Meeme","pending-card":"Kaardi kontroll",finished:"Lõppenud"})[game.phase]}</strong></div></section>
     <div className="layout">
       <section className="board-panel"><div className="section-heading"><div><span className="eyebrow">MAASTIK</span><h2>Rännutee</h2></div><span className="subtle">Ajutine kaart · kohandub skannitud kaartidega</span></div>
-        <div className="board">
-          <div className="board-path north"><LandscapeCard card={game.board.north} players={game.players}/></div>
-          <div className="board-path west"><LandscapeCard card={game.board.west} players={game.players}/></div>
-          <div className="board-center"><LandscapeCard card={game.board.home} players={game.players}/></div>
-          <div className="board-path east"><LandscapeCard card={game.board.east} players={game.players}/></div>
-          <div className="board-path south"><LandscapeCard card={game.board.south} players={game.players}/></div>
+        <div className="board-viewport">
+          <div className="board" style={{gridTemplateColumns:`repeat(${boardBounds.columns}, minmax(135px, 1fr))`,gridTemplateRows:`repeat(${boardBounds.rows}, minmax(115px, 1fr))`}}>
+            {boardCards.map(card=><div key={card.id} className={card.id==="home"?"board-center":"board-path"} style={{gridColumn:(card.position?.x??0)-boardBounds.minX+1,gridRow:(card.position?.y??0)-boardBounds.minY+1}}>
+              <LandscapeCard card={card} players={game.players}/>
+            </div>)}
+          </div>
         </div>
         {game.phase === "travel" && <div className="destination-row"><span className="eyebrow">VÕIMALIKUD SIHTKOHAD</span>{reachable.map(card => <button key={card.id} onClick={() => dispatch({type:"MOVE",destination:card.id})}>{card.name} ↗</button>)}</div>}
       </section>
