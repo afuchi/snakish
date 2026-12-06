@@ -80,9 +80,9 @@ The following work remains before the prototype can be called rules-accurate:
 Card transcription uses a typed catalogue with separate schemas for landscapes, enemies, helpers, owl eggs and Kodu. The card library includes a download link for `public/card-catalog-template.json`, containing all 80 physical card IDs. Fill that JSON template from the scans while preserving every ID and type, then pass it through `parseCardCatalogImport` in `src/data/cardCatalogIO.ts`. The importer rejects missing/duplicate/unknown IDs, type substitutions and incomplete verified cards. A card is not playable merely because a placeholder exists: verified cards must pass the catalogue validator, and missing printed details are reported rather than guessed.
 
 
-The Card Library also accepts a completed JSON template for validation. It reports missing or mismatched physical card IDs and incomplete verified entries. This is a validation-only step: importing a file does not yet replace the live game's placeholder deck or activate card effects.
+The Card Library also accepts a completed JSON template for validation. It reports missing or mismatched physical card IDs and incomplete verified entries. A valid import is saved in this browser and applied to the next new game. Verified Kodu and opening-landscape data populate the opening board, including printed names, roads, tasks, points and evil marks. The current running game is not changed. Enemy and helper card effects still require their dedicated turn-flow integration.
 
-The card ledger deliberately does not invent card effects or board-placement rules. Those are data-driven additions once the physical cards and rulebook details are scanned and transcribed.
+The card ledger preserves transcribed card fields alongside each physical card identity. Verified opening landscapes are rotated to connect to Kodu. Full landscape placement for cards drawn during Rabamine, enemy resolution and helper use in the main turn reducer remain to be integrated.
 
 The official rule sheet is the source for verified mechanics. The current visible board and its card requirements remain placeholders until the physical card set is scanned and transcribed.
 
