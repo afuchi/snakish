@@ -17,19 +17,19 @@ export function beginEncounter(enemyCardId: string): EncounterState {
 }
 
 export function chooseEncounterApproach(state: EncounterState, approach: EnemyApproach): EncounterState {
-  if (state.status !== "choosing") return state;
+  if (state.status === "resolved") return state;
   return {...state, approach, status:"rolling"};
 }
 
 export function setEncounterRoll(state: EncounterState, dice: DieFace[]): EncounterState {
-  if (state.status !== "rolling" || !state.approach || dice.length !== 5) return state;
+  if (state.status !== "rolling" || !state.approach || state.dice.length !== 0 || dice.length !== 5) return state;
   return {...state, dice:[...dice], status:"rolling"};
 }
 
 export function rerollEncounterDice(state: EncounterState, indexes: number[], fresh: DieFace[]): EncounterState {
   if (state.status !== "rolling" || !state.approach || !state.dice.length || state.rerollsRemaining <= 0) return state;
   const selected=[...new Set(indexes)].filter(i=>Number.isInteger(i)&&i>=0&&i<5);
-  if (fresh.length !== selected.length) return state;
+  if (!selected.length || fresh.length !== selected.length) return state;
   const dice=[...state.dice];
   selected.forEach((index,i)=>dice[index]=fresh[i]);
   return {...state,dice,rerollsRemaining:state.rerollsRemaining-1};
