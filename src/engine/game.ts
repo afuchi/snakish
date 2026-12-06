@@ -296,6 +296,12 @@ export function reducer(state: GameState, action: GameAction): GameState {
     }
     case "RESET": return createGameState(state.players.map(p => p.name), 0,
       Object.values(state.cardLedger.cards).map(({ zone, used, ...card }) => card));
+    case "APPLY_CARD_ART": {
+      const artById = new Map(action.deck.filter(card => card.artAsset).map(card => [card.id, card.artAsset!]));
+      const cards = Object.fromEntries(Object.entries(state.cardLedger.cards).map(([id, card]) => [id, artById.has(id) ? { ...card, artAsset: artById.get(id) } : card]));
+      const board = Object.fromEntries(Object.entries(state.board).map(([id, card]) => [id, card.cardId && artById.has(card.cardId) ? { ...card, artAsset: artById.get(card.cardId) } : card]));
+      return { ...state, cardLedger: { ...state.cardLedger, cards }, board };
+    }
     case "NEW_GAME": return createGameState(action.names, action.startingPlayerIndex, action.deck);
     default: return state;
   }
