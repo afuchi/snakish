@@ -21,10 +21,10 @@ function isLandscape(value: unknown, key: string): boolean {
       !Object.entries(value.requirement).every(([face, count]) =>
         (DIE_FACES as readonly string[]).includes(face) && Number.isInteger(count) && Number(count) > 0
       ) ||
-      !Number.isFinite(value.points) || Number(value.points) < 0 ||
+      typeof value.points !== "number" || !Number.isFinite(value.points) || value.points < 0 ||
       typeof value.evilMark !== "boolean" || typeof value.looted !== "boolean") return false;
   if (value.position !== undefined &&
-      (!isRecord(value.position) || !Number.isFinite(value.position.x) || !Number.isFinite(value.position.y))) return false;
+      (!isRecord(value.position) || typeof value.position.x !== "number" || !Number.isFinite(value.position.x) || typeof value.position.y !== "number" || !Number.isFinite(value.position.y))) return false;
   if (value.cardId !== undefined && typeof value.cardId !== "string") return false;
   if (value.placeholder !== undefined && typeof value.placeholder !== "boolean") return false;
   return true;
