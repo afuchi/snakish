@@ -160,3 +160,126 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
   filter:drop-shadow(0 1px 1px #4c402b66);
 }
 @media(max-width:560px){.owl-egg-token{width:22px;height:22px}}
+
+
+/* Illustrated board treatment, based on the printed game's muted folklore palette. */
+:root{
+  --ink:#393326;--moss:#536b43;--moss-dark:#344b32;--paper:#f0e5c4;
+  --paper-edge:#b49b69;--forest:#71845a;--wood:#8b6940;
+}
+body{
+  background-color:#d8d0a8;
+  background-image:
+    radial-gradient(ellipse at 18% 12%,#fff7d8aa 0,transparent 42%),
+    radial-gradient(ellipse at 88% 80%,#9a9a6c33 0,transparent 45%),
+    repeating-linear-gradient(3deg,#6e63300a 0 1px,transparent 1px 5px);
+}
+.shell{max-width:1540px}
+.topbar{border-bottom:2px solid #a68e5e;position:relative}
+.topbar:after{content:"";position:absolute;bottom:-5px;left:0;right:0;border-bottom:1px solid #fff8df88}
+.brand-mark{
+  border-radius:12px 12px 50% 50%;background:linear-gradient(145deg,#f9f0d2,#d9c99b);
+  box-shadow:inset 0 0 0 3px #e6d9ac,0 3px 6px #54452a33;
+  font-family:Georgia,serif
+}
+h1{color:#393326;text-shadow:0 1px #fff8df}
+.layout{align-items:start;gap:25px}
+.board-panel{position:relative}
+.board-viewport{
+  border:8px solid #b7a16d;border-radius:8px;
+  background:#b8bd87;box-shadow:0 7px 18px #50452a33,inset 0 0 0 1px #f8f0d4;
+  padding:0;
+}
+.board{
+  min-height:440px;padding:27px;gap:17px;
+  background-color:#c5c58e;
+  background-image:
+    radial-gradient(ellipse at 22% 25%,#e0dca6 0 4%,transparent 4.5%),
+    radial-gradient(ellipse at 77% 65%,#a7b17c 0 7%,transparent 7.5%),
+    repeating-linear-gradient(35deg,#536b4310 0 2px,transparent 2px 13px),
+    repeating-linear-gradient(125deg,#fff8df22 0 1px,transparent 1px 17px);
+}
+.board:before{inset:5%;border:1px dashed #6f795366;border-radius:3px}
+.board-path,.board-center{z-index:1}
+.landscape{
+  isolation:isolate;width:min(100%,205px);min-height:145px;padding:12px 12px 10px;
+  border:3px solid #8a7950;border-radius:4px;
+  background-color:#c6d09b;
+  background-image:linear-gradient(145deg,#e1e4b7 0%,#b5c48d 48%,#899f70 100%);
+  box-shadow:0 4px 0 #796847,0 7px 10px #39332640,inset 0 0 0 2px #f3edcf88;
+  transition:transform .18s,box-shadow .18s;
+}
+.landscape:hover{transform:translateY(-2px) rotate(-.5deg);box-shadow:0 6px 0 #796847,0 10px 15px #39332644,inset 0 0 0 2px #f3edcf88}
+.landscape:after{
+  width:75px;height:75px;right:-29px;top:-35px;border:1px solid #fff8df66;
+  border-radius:50%;z-index:0
+}
+.landscape:before{
+  content:"";position:absolute;inset:5px;border:1px solid #fff8df66;pointer-events:none;z-index:4
+}
+.landscape.home{background-color:#d6bd7e;background-image:linear-gradient(145deg,#f0dfaa,#c4a66a 75%)}
+.landscape.swamp{background-color:#91a78a;background-image:linear-gradient(145deg,#c1d0a7,#819b83 75%)}
+.landscape.forest{background-color:#9bb080;background-image:linear-gradient(145deg,#d0d7a1,#829b70 75%)}
+.landscape.village{background-color:#c6ad7b;background-image:linear-gradient(145deg,#e5d6a5,#b99a69 75%)}
+.landscape.meeme{background-color:#d3d09a;background-image:linear-gradient(145deg,#e8e0b0,#b8bc83 75%)}
+.landscape.evil-mark{border-color:#765b49}
+.landscape-art{z-index:0;opacity:.56;mix-blend-mode:multiply;filter:sepia(.13) saturate(.8)}
+.landscape-scene{position:absolute;inset:25px 0 24px;overflow:hidden;z-index:0;opacity:.48;pointer-events:none}
+.scene-sun{position:absolute;width:24px;height:24px;right:23px;top:3px;border-radius:50%;background:#f4e4a6;box-shadow:0 0 0 5px #f4e4a633}
+.scene-hill{position:absolute;bottom:-27px;width:150px;height:75px;border-radius:50% 50% 0 0}
+.scene-hill-back{left:-28px;background:#81966b;transform:rotate(-9deg)}
+.scene-hill-front{right:-39px;bottom:-39px;background:#607e58;transform:rotate(12deg)}
+.scene-tree{position:absolute;bottom:10px;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:38px solid #526c48;filter:drop-shadow(1px 2px 0 #394d36)}
+.scene-tree:after{content:"";position:absolute;left:-3px;top:34px;width:6px;height:12px;background:#765c3d}
+.scene-tree-one{left:23px;transform:scale(.8)}
+.scene-tree-two{left:48px;transform:scale(.55);transform-origin:bottom}
+.road-map{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.8}
+.road{position:absolute;display:block;background:#d9c99a;border:1px solid #9c895e;box-shadow:inset 0 0 0 1px #f8f0d477}
+.road-n,.road-s{width:13px;height:42%;left:calc(50% - 6px)}
+.road-n{top:0}.road-s{bottom:0}
+.road-e,.road-w{height:13px;width:42%;top:calc(50% - 6px)}
+.road-e{right:0}.road-w{left:0}
+.land-kind,.landscape strong,.landscape-copy,.land-bottom,.placeholder,.pawn-stack{position:relative;z-index:2}
+.land-kind{font-size:9px;color:#46573b;text-shadow:0 1px #f4edcf}
+.landscape strong{
+  font-size:19px;color:#302f23;text-shadow:0 1px 1px #fff8df;
+  max-width:90%;line-height:1.05
+}
+.landscape-copy{color:#454b35;text-shadow:0 1px #fff8df;font-weight:600}
+.land-bottom{font:10px 'IM Fell English SC',Georgia,serif;color:#3e5034;border-top:1px solid #536b4344;padding-top:4px}
+.placeholder{font:8px sans-serif;color:#4f583d}
+.pawn-stack{right:8px;top:8px;gap:3px}
+.pawn-stack .wood-pawn{margin-top:5px}
+.paper-card{
+  position:relative;border-radius:4px;background-color:#f1e7c8;
+  background-image:repeating-linear-gradient(0deg,#806b4310 0 1px,transparent 1px 6px);
+  border:1px solid #bba577;box-shadow:0 3px 0 #d1c19a,0 6px 13px #574a2b17;
+}
+.paper-card:before{content:"";position:absolute;inset:4px;border:1px solid #c7b78d66;pointer-events:none}
+.paper-card>.eyebrow,.paper-card>.section-heading,.paper-card>p,.paper-card>h2,.paper-card>.dice-row,.paper-card>.controls,.paper-card>.requirement,.paper-card>.player-row,.paper-card>.score-row,.paper-card>.inventory-list,.paper-card>.deck-counts,.paper-card>.catalog-tools,.paper-card>.catalog-report,.paper-card>.meeme-destinations,.paper-card>button,.paper-card>.landscape-placement-options{position:relative;z-index:1}
+.paper-card .section-heading h2{color:#3f4d34}
+.eyebrow{color:#78633c}
+button{border-radius:4px;border-color:#a58e5c;background:linear-gradient(#fbf4dc,#e8dcb9);box-shadow:0 2px 0 #b5a278}
+button:hover:not(:disabled){background:linear-gradient(#fff9e6,#eee3c5)}
+.primary{background:linear-gradient(#718d58,#536f43);border-color:#405a35;box-shadow:0 2px 0 #3f5734}
+.primary:hover:not(:disabled){background:linear-gradient(#809a66,#607d4d)}
+.die{border-radius:4px}
+.player-row{border-bottom:1px dashed #c9b991}
+.player-row.is-active{background:#e5e5c4;box-shadow:inset 3px 0 #607c4b}
+.owl-egg-token{width:29px;height:29px}
+.encounter-art{border-radius:3px;border:3px solid #c6b78d}
+.card-library{border-radius:5px;background-color:#eee4c3;background-image:repeating-linear-gradient(0deg,#806b4308 0 1px,transparent 1px 6px)}
+.library-card{border-radius:3px}
+.library-card-art{background:linear-gradient(145deg,#d4d7a0,#a8b487)}
+@media(max-width:850px){
+  .board{min-height:410px}
+  .landscape{min-height:132px}
+}
+@media(max-width:560px){
+  .board{padding:13px;gap:9px}
+  .landscape{min-height:112px;padding:9px 7px}
+  .landscape strong{font-size:15px}
+  .scene-tree-one{left:13px}
+  .scene-tree-two{left:35px}
+  .owl-egg-token{width:25px;height:25px}
+}
