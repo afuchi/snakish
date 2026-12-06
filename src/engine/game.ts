@@ -91,7 +91,11 @@ export function reducer(state: GameState, action: GameAction): GameState {
         const claimed = claimBoardCardForPoints(state.cardLedger, target.id, player.id);
         if (!claimed.ok) return state;
         const replacement = drawToBoard(claimed.ledger, target.id);
-        const board = { ...state.board, [target.id]: { ...target, looted: true } };
+        const board = { ...state.board, [target.id]: {
+          ...target,
+          looted: true,
+          underCardId: replacement.ok ? replacement.card.id : undefined
+        } };
         const players = state.players.map(p => p.id === player.id
           ? { ...p, points: p.points + (target.placeholder ? 0 : target.points) }
           : p);
