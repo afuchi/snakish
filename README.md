@@ -18,9 +18,9 @@ The engine follows the publisher's printed base-game sequence where card data ar
 
 - Rändamine moves one landscape along connected roads; Meeme allows a free move to another board card.
 - Landscape challenges use one initial five-die roll and up to two rerolls.
-- A successful landscape is moved to the player's scoring-card pile and its board slot is replaced from New Cards.
-- Failed evil landscapes remove one owl egg and return the player home.
-- Rabamine reveals the next New Cards card. Owl eggs increase the player's lives; helpers enter the player's inventory.
+- A successful landscape is moved to the player's scoring-card pile; a face-down New Cards card is placed beneath the face-up looted-landscape marker.
+- A failed landscape returns the player home; an evil-mark landscape also costs one owl egg. Rabamine still follows a failed challenge.
+- Rabamine reveals the next New Cards card. Owl eggs enter the player's inventory and add a life; helpers enter the player's inventory; enemy and landscape cards require their own resolution.
 - The game ends when the New Cards deck is exhausted. Final standings include eliminated players.
 
 Unscanned enemy and landscape cards deliberately pause the session until their exact printed requirements and roads are transcribed. Placeholder point values are not awarded as real points. The engine does not invent missing card effects.
@@ -52,7 +52,7 @@ npm test
 - Pure rule helpers for one-use helper substitutions, enemy fight/escape checks and road-distance helper priority.
 - Base-game component manifest (80 cards) and a setup-deal routine following the printed order: owl eggs, Kodu, first four landscapes, then shuffle the remaining deck.
 - Physical card ledger with explicit New Cards, Used Cards, board, player-inventory and removed zones; immutable draw, claim, use and discard operations; and a zone-integrity invariant.
-- Opening-session builder that combines the printed setup deal, all 80 identity-only placeholder cards, the four opening landscape slots, Kodu and each player's dealt eggs.
+- Opening-session builder that combines the printed setup deal, all 80 identity-only placeholder cards, the four opening landscape slots, Kodu and each player's dealt eggs. Physical card IDs are attached to their corresponding board slots.
 - Downloadable 80-card JSON transcription template and strict import/export utilities that preserve physical card IDs and reject incomplete or mismatched verified data.
 - Shared coordinate-based board graph for movement, helper distance and UI destination highlights; validated 2–5 player game-state factory.
 - Requirement matching, including the two-Muhu-Mänd substitution rule.
@@ -105,7 +105,7 @@ Confirm the necessary rights before distributing original game artwork or a publ
 
 - `boardPlacement.ts`: validates a new transcribed landscape against occupied coordinates and reciprocal road connectivity.
 - `encounter.ts`: explicit encounter phases for approach choice, five-die roll, bounded rerolls and resolution against separately transcribed fight/escape requirements.
-- `inventory.ts`: player inventory views and helper activation gated on non-placeholder transcribed cards.
+- `inventory.ts`: player inventory views, helper activation gated on non-placeholder transcribed cards, and a helper reward transfer that awards a challenge card to the player who supplied decisive help.
 - `scoring.ts`: score table and egg-loss/elimination helpers. It deliberately does not invent an official points threshold or victory condition.
 - `multiplayer.ts`: versioned room snapshots, revision-checked commands, active-player authorization, host-only room administration, connection status and a transport-neutral reconnecting client adapter. A deployable online service and real-time transport still need a server/provider.
 
