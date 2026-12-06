@@ -18,6 +18,7 @@ export interface SetupDeckCard {
   fightRequirement?: Partial<Record<DieFace, number>>;
   escapeRequirement?: Partial<Record<DieFace, number>>;
   effectText?: string;
+  replacementFace?: DieFace;
 }
 
 export interface OpeningSetup {
