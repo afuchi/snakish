@@ -19,7 +19,7 @@ function isStringRecord(value: unknown): value is Record<string, string> {
 
 function isLandscape(value: unknown, key: string): boolean {
   if (!isRecord(value) || value.id !== key || typeof value.name !== "string" ||
-      !["home", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind))) return false;
+      !["home", "landscape", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind))) return false;
   const roads = value.roads;
   const requirement = value.requirement;
   if (!isRecord(roads) || !["n", "e", "s", "w"].every(side => typeof roads[side] === "boolean") ||
@@ -48,6 +48,8 @@ function isCardLedger(value: unknown): boolean {
         !["home", "landscape", "owl-egg", "enemy", "helper"].includes(String(raw.kind)) ||
         typeof raw.used !== "boolean" ||
         (raw.placeholder !== undefined && typeof raw.placeholder !== "boolean") ||
+        (raw.verified !== undefined && typeof raw.verified !== "boolean") ||
+        ["name", "printedText", "artAsset", "effectText"].some(field => raw[field] !== undefined && typeof raw[field] !== "string") ||
         !isRecord(raw.zone) ||
         !["new-cards", "used-cards", "board", "player", "points", "revealed", "removed"].includes(String(raw.zone.kind))) return false;
     if (["board", "player", "points"].includes(String(raw.zone.kind)) &&
