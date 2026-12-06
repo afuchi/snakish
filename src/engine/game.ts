@@ -6,6 +6,7 @@ import { placeLandscape } from "./boardPlacement";
 import type { SetupDeckCard } from "./setup";
 import { createPlaceholderBaseDeck } from "./session";
 import { createOpeningSession } from "./session";
+import { useHelperForDie } from "./inventory";
 import { claimBoardCardForPoints, claimRevealedCard, claimRevealedCardForPoints, discardPlayerCard, discardRevealedCard, drawToBoard, placeRevealedCardOnBoard, revealTopCard } from "./cardLedger";
 
 const home: Landscape = {
@@ -114,6 +115,13 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const fresh = rollDice(valid.length);
       valid.forEach((index, i) => { dice[index] = fresh[i]; });
       return { ...state, dice, rerollsLeft: state.rerollsLeft - 1, message: "Uus vise tehtud." };
+    }
+    case "USE_HELPER": {
+      if ((state.phase !== "challenge" && state.phase !== "enemy") || state.dice.length !== 5) return state;
+      const used = useHelperForDie(state.cardLedger, action.helperCardId, player.id, state.dice, action.dieIndex);
+      if (!used.ok) return state;
+      return { ...state, cardLedger: used.ledger, dice: used.dice,
+        message: `Abiline asendas ühe täringu ${used.replacementFace} märgiga.` };
     }
     case "CHOOSE_ENEMY_APPROACH": {
       if (state.phase !== "enemy" || !state.pendingCardId) return state;
