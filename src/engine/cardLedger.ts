@@ -102,6 +102,18 @@ export function claimRevealedCard(ledger: CardLedger, cardId: string, playerId: 
   return { ok: true, ledger: next, card: next.cards[cardId] };
 }
 
+/** Moves a defeated revealed enemy into a player's scoring pile. */
+export function claimRevealedCardForPoints(ledger: CardLedger, cardId: string, playerId: string): LedgerResult {
+  const card = ledger.cards[cardId];
+  if (!card || card.zone.kind !== "revealed" || !ledger.revealedCards.includes(cardId)) {
+    return { ok: false, ledger, reason: "That card is not in the revealed-card area." };
+  }
+  const revealedCards = ledger.revealedCards.filter(id => id !== cardId);
+  const pointsCards = { ...ledger.pointsCards, [playerId]: [...(ledger.pointsCards[playerId] ?? []), cardId] };
+  const next = withZone({ ...ledger, revealedCards, pointsCards }, cardId, { kind: "points", playerId });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
+}
+
 /** Discards a revealed card whose effect has been resolved. */
 export function discardRevealedCard(ledger: CardLedger, cardId: string): LedgerResult {
   const card = ledger.cards[cardId];
