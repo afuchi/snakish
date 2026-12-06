@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { meetsRequirement } from "../src/engine/dice";
-import { initialState, reducer } from "../src/engine/game";
+import { createGameState, initialState, reducer } from "../src/engine/game";
+import { createPlaceholderBaseDeck } from "../src/engine/session";
 import type { DieFace, GameState } from "../src/engine/types";
 
 describe("rune dice", () => {
@@ -23,6 +24,16 @@ describe("rune dice", () => {
   });
 });
 
+
+function verifiedTestGame() {
+  const deck = createPlaceholderBaseDeck().map(card => card.kind === "landscape"
+    ? { ...card, verified: true, placeholder: false, name: card.id,
+        roads: { n: true, e: true, s: true, w: true },
+        requirement: { ussisona: 1, varesejalg: 1 }, points: 1, evilMark: true }
+    : card);
+  return createGameState(["A", "B"], 0, deck);
+}
+
 describe("turn foundation", () => {
   it("keeps the physical card ledger IDs aligned with opening board slots", () => {
     expect(initialState.board.home.cardId).toBe(initialState.cardLedger.boardCards.home);
@@ -39,11 +50,12 @@ describe("turn foundation", () => {
   });
 
   it("claims a completed landscape for the scoring pile and replaces its board slot", () => {
-    const conqueredCardId = initialState.board.north.cardId;
-    let state = reducer(initialState, { type: "MOVE", destination: "north" });
+    const start = verifiedTestGame();
+    const conqueredCardId = start.board.north.cardId;
+    let state = reducer(start, { type: "MOVE", destination: "north" });
     state = { ...state, dice: ["ussisona", "varesejalg", "nui", "kilp", "vibu"] };
     state = reducer(state, { type: "RESOLVE_CHALLENGE" });
-    expect(state.players[0].points).toBe(0); // Placeholder point values are never treated as verified.
+    expect(state.players[0].points).toBe(1);
     expect(state.cardLedger.pointsCards.p1).toHaveLength(1);
     expect(state.cardLedger.boardCards.north).toBeDefined();
     expect(state.board.north.cardId).toBe(conqueredCardId);
@@ -53,7 +65,8 @@ describe("turn foundation", () => {
   });
 
   it("returns a failed challenge to Kodu and only removes an egg for an evil-mark landscape", () => {
-    let state: GameState = reducer(initialState, { type: "MOVE", destination: "east" });
+    const start = verifiedTestGame();
+    let state: GameState = reducer(start, { type: "MOVE", destination: "east" });
     state = { ...state, dice: ["ussisona", "ussisona", "ussisona", "ussisona", "ussisona"] };
     state = reducer(state, { type: "RESOLVE_CHALLENGE" });
     expect(state.players[0].position).toBe("home");
