@@ -32,6 +32,7 @@ export default function App() {
   });
   const saveCatalog = (cards: CardDefinition[]) => {
     setCatalog(cards);
+    dispatch({ type: "APPLY_CARD_ART", deck: cards });
     try { localStorage.setItem("snakish-card-catalog-v1", JSON.stringify(cards)); }
     catch { /* Catalogue remains in memory if browser storage is unavailable. */ }
   };
