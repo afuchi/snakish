@@ -57,5 +57,6 @@ export type GameAction =
   | { type: "PLACE_LANDSCAPE"; x: number; y: number; quarterTurns: number }
   | { type: "CHOOSE_ENEMY_APPROACH"; approach: "fight" | "escape" }
   | { type: "RESOLVE_ENEMY" }
+  | { type: "USE_HELPER"; helperCardId: string; dieIndex: number }
   | { type: "RESET" }
   | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] };
