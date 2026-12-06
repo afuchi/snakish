@@ -106,15 +106,17 @@ export function parseGameSave(source: string): GameState | null {
     assertLedgerIntegrity(value.cardLedger as never);
   } catch { return null; }
 
+  const cardLedger = value.cardLedger as Record<string, any>;
+  const pendingCardId = typeof value.pendingCardId === "string" ? value.pendingCardId : null;
+  const pendingCard = pendingCardId && isRecord(cardLedger.cards) ? cardLedger.cards[pendingCardId] : null;
+  const revealedCards = cardLedger.revealedCards as string[];
   const playerIds = new Set((value.players as Array<{id:string}>).map(player => player.id));
   if (playerIds.size !== value.players.length ||
       (value.phase === "challenge" && (!value.challengeTarget || !value.board[value.challengeTarget])) ||
-      (value.phase === "pending-card" && (!value.pendingCardId || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId))) ||
-      (value.phase === "enemy" && (!value.pendingCardId || !value.enemyApproach ||
-        !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId) ||
-        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.kind !== "enemy" ||
-        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.verified !== true ||
-        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.placeholder === true))) return null;
+      (value.phase === "pending-card" && (!pendingCardId || !revealedCards.includes(pendingCardId))) ||
+      (value.phase === "enemy" && (!pendingCardId || !value.enemyApproach ||
+        !revealedCards.includes(pendingCardId) || pendingCard?.kind !== "enemy" ||
+        pendingCard?.verified !== true || pendingCard?.placeholder === true))) return null;
 
   return value as unknown as GameState;
 }
