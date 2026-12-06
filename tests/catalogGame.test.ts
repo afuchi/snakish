@@ -10,6 +10,8 @@ describe("transcribed card catalogue in new games", () => {
       return {
         ...card,
         name: `Test Landscape ${index}`,
+        printedText: "Printed card flavour text",
+        artAsset: "/cards/test-landscape.jpg",
         verified: true,
         placeholder: false,
         roads: { n: true, e: false, s: false, w: false },
@@ -25,6 +27,8 @@ describe("transcribed card catalogue in new games", () => {
     expect(north.name).toContain("Test Landscape");
     expect(north.placeholder).toBe(false);
     expect(north.requirement).toEqual({ ussisona: 2 });
+    expect(north.printedText).toBe("Printed card flavour text");
+    expect(north.artAsset).toBe("/cards/test-landscape.jpg");
     expect(north.points).toBe(3);
     expect(north.cardId).toBe(game.cardLedger.boardCards.north);
     expect(canTravelBetween(game.board, "home", "north")).toBe(true);
