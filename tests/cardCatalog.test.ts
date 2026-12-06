@@ -19,6 +19,15 @@ describe("transcribed card catalogue", () => {
     expect(result.readyCardIds).toEqual(["landscape-001"]);
   });
 
+  it("accepts a fully transcribed verified enemy with points", () => {
+    const result = validateCardCatalog([{
+      id:"enemy-001", kind:"enemy", name:"Test enemy", verified:true,
+      fightRequirement:{ussisona:2}, escapeRequirement:{varesejalg:2}, points:3
+    }]);
+    expect(result.valid).toBe(true);
+    expect(result.readyCardIds).toEqual(["enemy-001"]);
+  });
+
   it("reports missing fields on verified card data", () => {
     const result = validateCardCatalog([{
       id:"enemy-001", kind:"enemy", name:"Test enemy", verified:true
