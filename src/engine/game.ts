@@ -115,21 +115,13 @@ export function reducer(state: GameState, action: GameAction): GameState {
     }
     case "END_SNATCH": {
       if (state.phase !== "snatch") return state;
-      if (player.eliminated) {
-        const next = state.players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
-        const wrapped = next < 0 ? state.players.findIndex(p => !p.eliminated) : next;
-        if (wrapped < 0) return { ...state, phase: "finished", message: "Kõik mängijad on mängust väljas." };
-        return { ...state, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2,
-          challengeTarget: null, pendingCardId: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
-          message: `${state.players[wrapped].name}: sinu käik.` };
-      }
       const draw = revealTopCard(state.cardLedger);
       if (!draw.ok) return { ...state, phase: "finished", message: "Uute Kaartide pakk sai tühjaks. Mäng lõppes; loendage kõigi mängijate punktid." };
       if (draw.card.kind === "owl-egg" || draw.card.kind === "helper") {
         const claimed = claimRevealedCard(draw.ledger, draw.card.id, player.id);
         if (!claimed.ok) return state;
         const players = state.players.map(p => p.id === player.id && draw.card.kind === "owl-egg"
-          ? { ...p, eggs: p.eggs + 1, eliminated: false }
+          ? { ...p, eggs: p.eggs + 1, eliminated: p.eliminated }
           : p);
         if (claimed.ledger.newCards.length === 0) {
           return { ...state, cardLedger: claimed.ledger, players, phase: "finished", pendingCardId: null,
