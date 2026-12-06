@@ -27,6 +27,7 @@ export interface Player {
   eliminated: boolean;
 }
 import type { CardLedger } from "./cardLedger";
+import type { SetupDeckCard } from "./setup";
 
 export interface GameState {
   cardLedger: CardLedger;
@@ -51,4 +52,4 @@ export type GameAction =
   | { type: "RESOLVE_CHALLENGE" }
   | { type: "END_SNATCH" }
   | { type: "RESET" }
-  | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number };
+  | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] };
