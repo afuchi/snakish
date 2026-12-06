@@ -1,11 +1,12 @@
 import { rollDice, meetsRequirement } from "./dice";
 import type { GameAction, GameState, Landscape, Player } from "./types";
 import { startingEggCount } from "./rules";
-import { canTravelBetween, orientRoadsToward } from "./board";
+import { canTravelBetween, orientRoadsToward, rotateRoadsClockwise } from "./board";
+import { placeLandscape } from "./boardPlacement";
 import type { SetupDeckCard } from "./setup";
 import { createPlaceholderBaseDeck } from "./session";
 import { createOpeningSession } from "./session";
-import { claimBoardCardForPoints, claimRevealedCard, discardPlayerCard, drawToBoard, revealTopCard } from "./cardLedger";
+import { claimBoardCardForPoints, claimRevealedCard, discardPlayerCard, drawToBoard, placeRevealedCardOnBoard, revealTopCard } from "./cardLedger";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -144,6 +145,38 @@ export function reducer(state: GameState, action: GameAction): GameState {
         : p);
       return { ...state, cardLedger, players, phase: "snatch",
         message: `Ülesanne ebaõnnestus. Naased koju.${eggsLost ? " Kaotasid ühe öökullimuna." : ""} Jätka rabamisega.` };
+    }
+    case "PLACE_LANDSCAPE": {
+      if (state.phase !== "pending-card" || !state.pendingCardId) return state;
+      const card = state.cardLedger.cards[state.pendingCardId];
+      if (!card || card.kind !== "landscape" || !card.verified || card.placeholder ||
+          !card.name || !card.roads || !card.requirement || card.points === undefined || card.evilMark === undefined ||
+          !Number.isInteger(action.quarterTurns) || action.quarterTurns < 0 || action.quarterTurns > 3) return state;
+      const isMeeme = card.name.trim().toLocaleLowerCase() === "meeme";
+      const landscape: Landscape = {
+        id: card.id, cardId: card.id, name: card.name,
+        kind: isMeeme ? "meeme" : "landscape",
+        position: { x: action.x, y: action.y },
+        roads: rotateRoadsClockwise(card.roads, action.quarterTurns),
+        requirement: { ...card.requirement }, points: card.points, evilMark: card.evilMark,
+        looted: false, placeholder: false, printedText: card.printedText, artAsset: card.artAsset
+      };
+      const placement = placeLandscape(state.board, landscape, landscape.position!);
+      if (!placement.ok) return state;
+      const ledger = placeRevealedCardOnBoard(state.cardLedger, card.id, card.id);
+      if (!ledger.ok) return state;
+      const board = placement.board;
+      if (ledger.ledger.newCards.length === 0) {
+        return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, phase: "finished",
+          message: "Uute Kaartide paki viimane kaart paigutati mänguväljakule. Mäng lõppes; loendage kõigi mängijate punktid." };
+      }
+      const next = state.players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
+      const wrapped = next < 0 ? state.players.findIndex(p => !p.eliminated) : next;
+      if (wrapped < 0) return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, phase: "finished", message: "Kõik mängijad on mängust väljas." };
+      return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, turnIndex: wrapped,
+        phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
+        round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
+        message: `${card.name} lisati mänguväljakule. ${state.players[wrapped].name}: sinu käik.` };
     }
     case "END_SNATCH": {
       if (state.phase !== "snatch") return state;
