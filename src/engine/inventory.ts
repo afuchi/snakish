@@ -21,12 +21,12 @@ export function playerInventory(ledger:CardLedger,playerId:string):InventoryEntr
 /** Marks a selected helper as spent; its actual effect must be supplied by verified card data. */
 export function spendHelper(ledger:CardLedger,cardId:string,playerId:string) {
   const card=ledger.cards[cardId];
-  if(!card||card.kind!=="helper"||card.placeholder)return {ok:false as const,ledger,reason:"Only a transcribed helper card can be activated."};
+  if(!card||card.kind!=="helper"||!card.verified||card.placeholder)return {ok:false as const,ledger,reason:"Only a transcribed helper card can be activated."};
   return markPlayerCardUsed(ledger,cardId,playerId);
 }
 
 export function unusedHelpers(ledger:CardLedger,playerId:string):string[] {
-  return playerInventory(ledger,playerId).filter(card=>card.kind==="helper"&&!card.used&&!card.placeholder).map(card=>card.cardId);
+  return playerInventory(ledger,playerId).filter(card=>card.kind==="helper"&&card.verified&&!card.used&&!card.placeholder).map(card=>card.cardId);
 }
 
 
@@ -45,7 +45,7 @@ export function awardBoardCardToHelper(
   boardSlotId: string
 ): HelperRewardResult {
   const helper = ledger.cards[helperCardId];
-  if (!helper || helper.kind !== "helper" || helper.placeholder || helper.used ||
+  if (!helper || helper.kind !== "helper" || !helper.verified || helper.placeholder || helper.used ||
       helper.zone.kind !== "player" || helper.zone.playerId !== helperPlayerId) {
     return { ok: false, ledger, reason: "A usable helper owned by that player is required." };
   }
