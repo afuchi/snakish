@@ -1,5 +1,30 @@
 import type { Landscape } from "./types";
 
+
+export function rotateRoadsClockwise(
+  roads: { n: boolean; e: boolean; s: boolean; w: boolean },
+  quarterTurns = 1
+): { n: boolean; e: boolean; s: boolean; w: boolean } {
+  const turns = ((quarterTurns % 4) + 4) % 4;
+  let result = { ...roads };
+  for (let turn = 0; turn < turns; turn++) {
+    result = { n: result.w, e: result.n, s: result.e, w: result.s };
+  }
+  return result;
+}
+
+/** Rotates a landscape so its inward-facing edge connects to Kodu. */
+export function orientRoadsToward(
+  roads: { n: boolean; e: boolean; s: boolean; w: boolean },
+  inward: "n" | "e" | "s" | "w"
+): { roads: { n: boolean; e: boolean; s: boolean; w: boolean }; quarterTurns: number } {
+  for (let quarterTurns = 0; quarterTurns < 4; quarterTurns++) {
+    const rotated = rotateRoadsClockwise(roads, quarterTurns);
+    if (rotated[inward]) return { roads: rotated, quarterTurns };
+  }
+  return { roads: { ...roads }, quarterTurns: 0 };
+}
+
 /** Two cards connect only when they occupy immediately adjacent grid cells and both matching road edges exist. */
 export function areRoadConnected(a: Landscape, b: Landscape): boolean {
   if (!a.position || !b.position) return false;
