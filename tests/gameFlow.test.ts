@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assertLedgerIntegrity } from "../src/engine/cardLedger";
 import { createGameState, reducer } from "../src/engine/game";
 import { createPlaceholderBaseDeck } from "../src/engine/session";
+import type { DieFace } from "../src/engine/types";
 
 describe("Rabamine card resolution", () => {
   function withTopCard(kind: "owl-egg" | "helper" | "enemy" | "landscape") {
@@ -127,7 +128,7 @@ describe("verified enemy encounters", () => {
   it("awards a defeated enemy to the player's scoring pile", () => {
     const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
     expect(drawn.phase).toBe("enemy");
-    const rolled = { ...drawn, dice:["ussisona","nui","kilp","vibu","varesejalg"] as const };
+    const rolled = { ...drawn, dice:["ussisona","nui","kilp","vibu","varesejalg"] as DieFace[] };
     const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
     expect(next.players[0].points).toBe(2);
     expect(next.cardLedger.pointsCards.p1).toContain(drawn.pendingCardId);
