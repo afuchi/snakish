@@ -9,6 +9,9 @@ import { playerInventory } from "../engine/inventory";
 import { scoreTable } from "../engine/scoring";
 import { parseGameSave } from "../engine/save";
 import CardLibraryPanel from "./CardLibraryPanel";
+import type { CardDefinition } from "../data/cardCatalog";
+import { parseCardCatalogImport } from "../data/cardCatalogIO";
+import { createPlaceholderBaseDeck } from "../engine/session";
 
 const faceLabel: Record<DieFace, string> = { ussisona: "Ussisõna", vibu: "Vibu", nui: "Nui", kilp: "Kilp", varesejalg: "Varesejalg", "muhu-mand": "Muhu Mänd" };
 const faceGlyph: Record<DieFace, string> = { ussisona: "ϟ", vibu: "➶", nui: "✣", kilp: "◉", varesejalg: "Y", "muhu-mand": "✳" };
@@ -19,6 +22,18 @@ export default function App() {
       return saved ? parseGameSave(saved) : null;
     } catch { return null; }
   });
+  const [catalog, setCatalog] = useState<CardDefinition[] | null>(() => {
+    try {
+      const saved = localStorage.getItem("snakish-card-catalog-v1");
+      if (!saved) return null;
+      return parseCardCatalogImport(saved, createPlaceholderBaseDeck()).cards;
+    } catch { return null; }
+  });
+  const saveCatalog = (cards: CardDefinition[]) => {
+    setCatalog(cards);
+    try { localStorage.setItem("snakish-card-catalog-v1", JSON.stringify(cards)); }
+    catch { /* Catalogue remains in memory if browser storage is unavailable. */ }
+  };
   const [game, dispatch] = useReducer(reducer, savedGame ?? initialState);
   const [selected, setSelected] = useState<number[]>([]);
   const [started, setStarted] = useState(savedGame !== null);
@@ -77,8 +92,8 @@ export default function App() {
           <button className="primary full" disabled={playerNames.some(name=>!name.trim())} onClick={rollForStarter}>Veereta {playerNames[activeStarter]??"täringuid"} täringuid</button>
         </> : <div className="starter-roll-winner"><strong>{playerNames[startingWinner]}</strong> alustab! ({countUssisona(startingRolls[startingWinner])} ussisõna)</div>}
       </section>
-      <div className="setup-summary"><span>{playerNames.length} mängijat</span><span>{startingEggCount(playerNames.length)} öökullimuna mängija kohta</span><span>80 füüsilise kaardi kohta</span></div>
-      <button className="primary full start-game" disabled={startingWinner===null || playerNames.some(name=>!name.trim())} onClick={()=>{dispatch({type:"NEW_GAME",names:playerNames.map(name=>name.trim()),startingPlayerIndex:startingPlayerIndex??0});setStarted(true)}}>Alusta uut mängu →</button>
+      <div className="setup-summary"><span>{playerNames.length} mängijat</span><span>{startingEggCount(playerNames.length)} öökullimuna mängija kohta</span><span>80 füüsilist kaarti</span>{catalog&&<span>{catalog.filter(card=>card.verified&&!card.placeholder).length} kontrollitud kaarti laetud</span>}</div>
+      <button className="primary full start-game" disabled={startingWinner===null || playerNames.some(name=>!name.trim())} onClick={()=>{dispatch({type:"NEW_GAME",names:playerNames.map(name=>name.trim()),startingPlayerIndex:startingPlayerIndex??0,deck:catalog??undefined});setStarted(true)}}>Alusta uut mängu →</button>
     </section>
   </main>;
   return <main className="shell">
@@ -112,7 +127,7 @@ export default function App() {
         <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p><button className="full" onClick={()=>setShowCardLibrary(true)}>Ava kogu kaardikogu →</button></section>
       </aside>
     </div>
-    {showCardLibrary && <CardLibraryPanel ledger={game.cardLedger} onClose={()=>setShowCardLibrary(false)}/>}
+    {showCardLibrary && <CardLibraryPanel ledger={game.cardLedger} onClose={()=>setShowCardLibrary(false)} onCatalogImported={saveCatalog}/>}
     <footer><span>Automaatne salvestus selles brauseris · Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
   </main>;
 }
