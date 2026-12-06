@@ -88,7 +88,7 @@ export function parseGameSave(source: string): GameState | null {
       !Number.isInteger(value.round) || Number(value.round) < 1 ||
       typeof value.message !== "string" ||
       (value.pendingCardId !== undefined && value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
-      (value.enemyApproach !== null && value.enemyApproach !== "fight" && value.enemyApproach !== "escape") ||
+      (value.enemyApproach !== undefined && value.enemyApproach !== null && value.enemyApproach !== "fight" && value.enemyApproach !== "escape") ||
       (value.challengeTarget !== null && typeof value.challengeTarget !== "string") ||
       typeof value.homeCardId !== "string" ||
       !Array.isArray(value.openingLandscapeCardIds) ||
