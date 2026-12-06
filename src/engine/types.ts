@@ -59,4 +59,5 @@ export type GameAction =
   | { type: "RESOLVE_ENEMY" }
   | { type: "USE_HELPER"; helperCardId: string; dieIndex: number }
   | { type: "RESET" }
-  | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] };
+  | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] }
+  | { type: "APPLY_CARD_ART"; deck: SetupDeckCard[] };
