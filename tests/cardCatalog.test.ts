@@ -50,6 +50,22 @@ describe("transcribed card catalogue", () => {
     expect(result.errors.some(error=>error.includes("invalid evilMark"))).toBe(true);
   });
 
+  it("requires a printed substitution rune on verified helper cards", () => {
+    const valid = validateCardCatalog([{
+      id:"helper-001", kind:"helper", name:"Test helper", verified:true,
+      effectText:"Exact scanned effect", replacementFace:"varesejalg"
+    }]);
+    expect(valid.valid).toBe(true);
+    expect(valid.readyCardIds).toEqual(["helper-001"]);
+
+    const missingRune = validateCardCatalog([{
+      id:"helper-002", kind:"helper", name:"Incomplete helper", verified:true,
+      effectText:"Exact scanned effect"
+    }]);
+    expect(missingRune.valid).toBe(false);
+    expect(missingRune.errors.join(" ")).toContain("replacementFace");
+  });
+
   it("rejects duplicate physical card IDs", () => {
     const result = validateCardCatalog([
       { id:"helper-001", kind:"helper", name:"A", effectText:"Exact scanned effect", verified:true },
