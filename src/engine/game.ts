@@ -37,7 +37,13 @@ export function createGameState(names: string[], startingPlayerIndex = 0): GameS
   cardLedger: session.ledger,
   homeCardId: session.homeCardId,
   openingLandscapeCardIds: session.openingLandscapeCardIds,
-  board: Object.fromEntries([home, ...starters].map(card => [card.id, { ...card, roads: { ...card.roads }, requirement: { ...card.requirement }, position: card.position ? { ...card.position } : undefined }])),
+  board: Object.fromEntries([home, ...starters].map((card, index) => [card.id, {
+    ...card,
+    cardId: index === 0 ? session.homeCardId : session.openingLandscapeCardIds[index - 1],
+    roads: { ...card.roads },
+    requirement: { ...card.requirement },
+    position: card.position ? { ...card.position } : undefined
+  }])),
   turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, pendingCardId: null,
   message: `${players[startingPlayerIndex].name}: sinu käik. Vali ühendatud maastik.`, round: 1
   };
