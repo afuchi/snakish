@@ -8,6 +8,8 @@ export interface Landscape {
   cardId?: string;
   underCardId?: string;
   name: string;
+  printedText?: string;
+  artAsset?: string;
   kind: LandscapeKind;
   roads: { n: boolean; e: boolean; s: boolean; w: boolean };
   position?: { x: number; y: number };
