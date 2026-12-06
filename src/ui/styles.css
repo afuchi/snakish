@@ -91,3 +91,6 @@ h1,h2,p{margin:0}h1{font:clamp(23px,3vw,38px) 'IM Fell English SC',Georgia,serif
 
 .landscape-placement-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:12px}
 .landscape-placement-options button{font-size:10px;padding:8px 7px}
+
+.enemy-approach{display:flex;gap:8px;margin:9px 0}
+.enemy-approach button{flex:1;font-size:12px}
