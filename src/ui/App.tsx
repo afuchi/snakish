@@ -37,6 +37,7 @@ export default function App() {
   };
   const [game, dispatch] = useReducer(reducer, savedGame ?? initialState);
   const [selected, setSelected] = useState<number[]>([]);
+  useEffect(() => { if (game.dice.length === 0) setSelected([]); }, [game.dice.length]);
   const [started, setStarted] = useState(savedGame !== null);
   useEffect(() => {
     try {
