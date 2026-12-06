@@ -52,6 +52,8 @@ function isCardLedger(value: unknown): boolean {
         (raw.placeholder !== undefined && typeof raw.placeholder !== "boolean") ||
         (raw.verified !== undefined && typeof raw.verified !== "boolean") ||
         ["name", "printedText", "artAsset", "effectText"].some(field => raw[field] !== undefined && typeof raw[field] !== "string") ||
+        (raw.replacementFace !== undefined && !(DIE_FACES as readonly string[]).includes(String(raw.replacementFace))) ||
+        (raw.points !== undefined && (typeof raw.points !== "number" || !Number.isFinite(raw.points) || raw.points < 0)) ||
         !isRecord(raw.zone) ||
         !["new-cards", "used-cards", "board", "player", "points", "revealed", "removed"].includes(String(raw.zone.kind))) return false;
     if (["board", "player", "points"].includes(String(raw.zone.kind)) &&
