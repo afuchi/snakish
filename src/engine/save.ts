@@ -5,6 +5,50 @@ const phases = ["travel", "challenge", "snatch", "meeme", "pending-card", "finis
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === "string");
+}
+
+function isStringArrayRecord(value: unknown): value is Record<string, string[]> {
+  return isRecord(value) && Object.values(value).every(isStringArray);
+}
+
+function isLandscape(value: unknown, key: string): boolean {
+  if (!isRecord(value) || value.id !== key || typeof value.name !== "string" ||
+      !["home", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind)) ||
+      !isRecord(value.roads) || !["n", "e", "s", "w"].every(side => typeof value.roads[side] === "boolean") ||
+      !isRecord(value.requirement) ||
+      !Object.entries(value.requirement).every(([face, count]) =>
+        (DIE_FACES as readonly string[]).includes(face) && Number.isInteger(count) && Number(count) > 0
+      ) ||
+      !Number.isFinite(value.points) || Number(value.points) < 0 ||
+      typeof value.evilMark !== "boolean" || typeof value.looted !== "boolean") return false;
+  if (value.position !== undefined &&
+      (!isRecord(value.position) || !Number.isFinite(value.position.x) || !Number.isFinite(value.position.y))) return false;
+  if (value.cardId !== undefined && typeof value.cardId !== "string") return false;
+  if (value.placeholder !== undefined && typeof value.placeholder !== "boolean") return false;
+  return true;
+}
+
+function isCardLedger(value: unknown): boolean {
+  if (!isRecord(value) || !isRecord(value.cards) ||
+      !isStringArray(value.newCards) || !isStringArray(value.usedCards) ||
+      !isStringArrayRecord(value.boardCards) || !isStringArrayRecord(value.playerCards) ||
+      !isStringArrayRecord(value.pointsCards) || !isStringArray(value.revealedCards) ||
+      !isStringArray(value.removedCards)) return false;
+  for (const [id, raw] of Object.entries(value.cards)) {
+    if (!isRecord(raw) || raw.id !== id ||
+        !["home", "landscape", "owl-egg", "enemy", "helper"].includes(String(raw.kind)) ||
+        typeof raw.used !== "boolean" ||
+        (raw.placeholder !== undefined && typeof raw.placeholder !== "boolean") ||
+        !isRecord(raw.zone) ||
+        !["new-cards", "used-cards", "board", "player", "points", "revealed", "removed"].includes(String(raw.zone.kind))) return false;
+    if (["board", "player", "points"].includes(String(raw.zone.kind)) &&
+        typeof (raw.zone.kind === "board" ? raw.zone.landscapeId : raw.zone.playerId) !== "string") return false;
+  }
+  return true;
+}
+
 function isPlayer(value: unknown): boolean {
   if (!isRecord(value)) return false;
   return typeof value.id === "string" &&
@@ -25,9 +69,9 @@ export function parseGameSave(source: string): GameState | null {
       !Number.isInteger(value.turnIndex) || Number(value.turnIndex) < 0 ||
       Number(value.turnIndex) >= value.players.length ||
       !phases.includes(value.phase as typeof phases[number]) ||
-      !Array.isArray(value.dice) ||
+      !Array.isArray(value.dice) || (value.dice.length !== 0 && value.dice.length !== 5) ||
       !value.dice.every(face => (DIE_FACES as readonly unknown[]).includes(face)) ||
-      !Number.isInteger(value.rerollsLeft) || Number(value.rerollsLeft) < 0 ||
+      !Number.isInteger(value.rerollsLeft) || Number(value.rerollsLeft) < 0 || Number(value.rerollsLeft) > 2 ||
       !Number.isInteger(value.round) || Number(value.round) < 1 ||
       typeof value.message !== "string" ||
       (value.pendingCardId !== undefined && value.pendingCardId !== null && typeof value.pendingCardId !== "string") ||
@@ -41,6 +85,8 @@ export function parseGameSave(source: string): GameState | null {
   if (value.pendingCardId === undefined) value.pendingCardId = null;
   if (!isRecord(value.cardLedger.pointsCards)) value.cardLedger.pointsCards = {};
   if (!Array.isArray(value.cardLedger.revealedCards)) value.cardLedger.revealedCards = [];
+  if (!Object.entries(value.board).every(([key, card]) => isLandscape(card, key)) ||
+      !isCardLedger(value.cardLedger)) return null;
   try {
     assertLedgerIntegrity(value.cardLedger as never);
   } catch { return null; }
