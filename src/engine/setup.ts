@@ -1,4 +1,5 @@
 import { startingEggCount } from "./rules";
+import type { DieFace } from "./types";
 
 export type DeckCardKind = "home" | "landscape" | "owl-egg" | "enemy" | "helper";
 
@@ -6,6 +7,17 @@ export interface SetupDeckCard {
   id: string;
   kind: DeckCardKind;
   placeholder?: boolean;
+  verified?: boolean;
+  name?: string;
+  printedText?: string;
+  artAsset?: string;
+  roads?: { n: boolean; e: boolean; s: boolean; w: boolean };
+  requirement?: Partial<Record<DieFace, number>>;
+  points?: number;
+  evilMark?: boolean;
+  fightRequirement?: Partial<Record<DieFace, number>>;
+  escapeRequirement?: Partial<Record<DieFace, number>>;
+  effectText?: string;
 }
 
 export interface OpeningSetup {
