@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { canTravelBetween } from "../src/engine/board";
 import { createGameState } from "../src/engine/game";
 import { createPlaceholderBaseDeck } from "../src/engine/session";
+import { parseGameSave } from "../src/engine/save";
 
 describe("transcribed card catalogue in new games", () => {
   it("uses verified opening landscape names, roads, tasks and physical IDs", () => {
@@ -35,6 +36,7 @@ describe("transcribed card catalogue in new games", () => {
     expect(game.board.east.cardId).toBe(game.openingLandscapeCardIds[1]);
     expect(game.board.east.name).toBe(game.cardLedger.cards[game.board.east.cardId!].name);
     expect(game.board.east.evilMark).toBe(true);
+    expect(parseGameSave(JSON.stringify(game))).not.toBeNull();
   });
 
   it("recognizes the verified Meeme landscape from its transcribed name", () => {
