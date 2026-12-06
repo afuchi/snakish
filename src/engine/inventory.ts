@@ -7,13 +7,14 @@ export interface InventoryEntry {
   kind: string;
   used: boolean;
   placeholder: boolean;
+  verified: boolean;
   replacementFace?: DieFace;
 }
 
 export function playerInventory(ledger:CardLedger,playerId:string):InventoryEntry[] {
   return (ledger.playerCards[playerId]??[]).map(cardId=>{
     const card=ledger.cards[cardId];
-    return {cardId,kind:card.kind,used:card.used,placeholder:!!card.placeholder,replacementFace:card.replacementFace};
+    return {cardId,kind:card.kind,used:card.used,placeholder:!!card.placeholder,verified:!!card.verified,replacementFace:card.replacementFace};
   });
 }
 
