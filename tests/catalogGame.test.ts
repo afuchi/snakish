@@ -20,13 +20,16 @@ describe("transcribed card catalogue in new games", () => {
     });
     const game = createGameState(["A", "B"], 0, deck);
     const north = game.board.north;
-    expect(north.name).toBe("Test Landscape 1");
+    expect(north.cardId).toBe(game.openingLandscapeCardIds[0]);
+    expect(north.name).toBe(game.cardLedger.cards[north.cardId!].name);
+    expect(north.name).toContain("Test Landscape");
     expect(north.placeholder).toBe(false);
     expect(north.requirement).toEqual({ ussisona: 2 });
     expect(north.points).toBe(3);
     expect(north.cardId).toBe(game.cardLedger.boardCards.north);
     expect(canTravelBetween(game.board, "home", "north")).toBe(true);
-    expect(game.board.east.name).toBe("Test Landscape 2");
+    expect(game.board.east.cardId).toBe(game.openingLandscapeCardIds[1]);
+    expect(game.board.east.name).toBe(game.cardLedger.cards[game.board.east.cardId!].name);
     expect(game.board.east.evilMark).toBe(true);
   });
 
