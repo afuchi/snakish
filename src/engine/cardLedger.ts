@@ -114,6 +114,19 @@ export function discardRevealedCard(ledger: CardLedger, cardId: string): LedgerR
   return { ok: true, ledger: next, card: next.cards[cardId] };
 }
 
+/** Places a revealed landscape card into a newly chosen board slot. */
+export function placeRevealedCardOnBoard(ledger: CardLedger, cardId: string, landscapeId: string): LedgerResult {
+  const card = ledger.cards[cardId];
+  if (!card || card.kind !== "landscape" || card.zone.kind !== "revealed" || !ledger.revealedCards.includes(cardId)) {
+    return { ok: false, ledger, reason: "Only a revealed landscape card can be placed on the board." };
+  }
+  if (ledger.boardCards[landscapeId]) return { ok: false, ledger, reason: "That board slot is already occupied." };
+  const revealedCards = ledger.revealedCards.filter(id => id !== cardId);
+  const boardCards = { ...ledger.boardCards, [landscapeId]: cardId };
+  const next = withZone({ ...ledger, revealedCards, boardCards }, cardId, { kind: "board", landscapeId });
+  return { ok: true, ledger: next, card: next.cards[cardId] };
+}
+
 /** Draws the top New Cards card into a specified board slot. No card effects are inferred. */
 export function drawToBoard(ledger: CardLedger, landscapeId: string): LedgerResult {
   if (ledger.boardCards[landscapeId]) return { ok: false, ledger, reason: "That board slot is already occupied." };
