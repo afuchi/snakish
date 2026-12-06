@@ -19,6 +19,15 @@ describe("local game save validation", () => {
   });
 
 
+  it("migrates older saves without the enemy approach field", () => {
+    const state = createGameState(["A", "B"]);
+    const legacy = structuredClone(state) as any;
+    delete legacy.enemyApproach;
+    const restored = parseGameSave(JSON.stringify(legacy));
+    expect(restored).not.toBeNull();
+    expect(restored?.enemyApproach).toBeNull();
+  });
+
   it("restores a saved verified enemy encounter", () => {
     const deck = createPlaceholderBaseDeck().map(card => card.kind === "enemy"
       ? { ...card, verified:true, placeholder:false, name:card.id,
