@@ -53,5 +53,6 @@ export type GameAction =
   | { type: "REROLL"; indexes: number[] }
   | { type: "RESOLVE_CHALLENGE" }
   | { type: "END_SNATCH" }
+  | { type: "PLACE_LANDSCAPE"; x: number; y: number; quarterTurns: number }
   | { type: "RESET" }
   | { type: "NEW_GAME"; names: string[]; startingPlayerIndex: number; deck?: SetupDeckCard[] };
