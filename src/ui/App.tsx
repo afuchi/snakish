@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { initialState, reducer } from "../engine/game";
 import { connectedLandscapeIds } from "../engine/board";
-import { DIE_FACES, type DieFace } from "../engine/types";
+import { landscapePlacementOptions } from "../engine/boardPlacement";
+import { DIE_FACES, type DieFace, type Landscape } from "../engine/types";
 import { rollDice } from "../engine/dice";
 import { countUssisona, resolveStartingPlayerRound } from "../engine/rules";
 import { startingEggCount } from "../engine/rules";
@@ -53,6 +54,22 @@ export default function App() {
   const player = game.players[game.turnIndex];
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const pendingCard = game.pendingCardId ? game.cardLedger.cards[game.pendingCardId] : null;
+  const pendingLandscape = useMemo<Landscape | null>(() => {
+    if (!pendingCard || pendingCard.kind !== "landscape" || !pendingCard.verified || pendingCard.placeholder ||
+        !pendingCard.name || !pendingCard.roads || !pendingCard.requirement ||
+        pendingCard.points === undefined || pendingCard.evilMark === undefined) return null;
+    return {
+      id: pendingCard.id, cardId: pendingCard.id, name: pendingCard.name,
+      kind: pendingCard.name.trim().toLocaleLowerCase() === "meeme" ? "meeme" : "landscape",
+      roads: pendingCard.roads, requirement: pendingCard.requirement, points: pendingCard.points,
+      evilMark: pendingCard.evilMark, looted: false, placeholder: false,
+      printedText: pendingCard.printedText, artAsset: pendingCard.artAsset
+    };
+  }, [pendingCard]);
+  const pendingPlacementOptions = useMemo(
+    () => pendingLandscape ? landscapePlacementOptions(game.board, pendingLandscape) : [],
+    [game.board, pendingLandscape]
+  );
   const reachable = useMemo(() => connectedLandscapeIds(game.board, player.position).map(id => game.board[id]), [game.board, player.position]);
   const boardCards = useMemo(() => Object.values(game.board), [game.board]);
   const boardBounds = useMemo(() => {
@@ -128,7 +145,21 @@ export default function App() {
           {game.phase === "challenge" && <>{target?.placeholder&&<p className="catalog-report">See maastikukaart on skannimata. Ülesande lahendamine avaneb pärast selle tegelike sümbolite, punktide ja märgi sisestamist.</p>}<div className="controls"><button className="primary" onClick={() => dispatch({type:"ROLL"})} disabled={!!target?.placeholder || game.dice.length>0}>Veereta</button><button onClick={() => {dispatch({type:"REROLL",indexes:selected});setSelected([])}} disabled={!!target?.placeholder || !game.dice.length || !selected.length || game.rerollsLeft===0}>Kordusvise valitutele</button><button onClick={() => dispatch({type:"RESOLVE_CHALLENGE"})} disabled={!!target?.placeholder || !game.dice.length}>Kontrolli tulemust</button></div></>}
           {target && <div className="requirement"><span className="eyebrow">ÜLESANNE: {target.name}</span><div>{Object.entries(target.requirement).map(([face,count])=><span className="req" key={face}>{faceGlyph[face as DieFace]} × {count}</span>)}</div><span className="subtle">Praegune vise: {Object.entries(rollCounts).filter(([,n])=>Number(n)>0).map(([f,n])=>faceLabel[f as DieFace]+" "+n).join(" · ") || "veel veeretamata"}</span></div>}
         </section>
-        {game.phase === "pending-card" && <section className="paper-card"><span className="eyebrow">RABAMISEL TÕMMATUD KAART</span><h2>{pendingCard?.kind==="enemy"?"Vaenlane":pendingCard?.kind==="landscape"?"Maastik":pendingCard?.kind==="helper"?"Abiline":pendingCard?.kind==="owl-egg"?"Öökullimuna":"Tundmatu kaart"}</h2><p className="message">Kaart: {game.pendingCardId}. {pendingCard?.placeholder?"See on skannimata kohatäide. Selle kaardi nõuded, punktid ja erireeglid tuleb lisada füüsilise kaardi järgi enne mängu jätkamist.":"Kaardi täpseid andmeid pole mängumootoriga veel ühendatud."}</p><p className="subtle">Mäng on siin peatatud, et puuduvat kaardiefekti ei asendataks väljamõeldud reegliga.</p></section>}
+        {game.phase === "pending-card" && <section className="paper-card">
+          <span className="eyebrow">RABAMISEL TÕMMATUD KAART</span>
+          <h2>{pendingCard?.name || (pendingCard?.kind==="enemy"?"Vaenlane":pendingCard?.kind==="landscape"?"Maastik":pendingCard?.kind==="helper"?"Abiline":pendingCard?.kind==="owl-egg"?"Öökullimuna":"Tundmatu kaart")}</h2>
+          {pendingCard?.printedText&&<p className="message">{pendingCard.printedText}</p>}
+          <p className="subtle">Kaardi ID: {game.pendingCardId}</p>
+          {pendingLandscape ? <>
+            <p className="message">Vali mänguväljakul tühi koht ja kaardi pöörang nii, et teed ühenduksid.</p>
+            <div className="landscape-placement-options">{pendingPlacementOptions.map((option,index)=><button key={`${option.position.x},${option.position.y},${option.quarterTurns}`} onClick={()=>dispatch({type:"PLACE_LANDSCAPE",x:option.position.x,y:option.position.y,quarterTurns:option.quarterTurns})}>
+              Koht {option.position.x},{option.position.y} · pööre {option.quarterTurns*90}°
+            </button>)}</div>
+            {!pendingPlacementOptions.length&&<p className="subtle">Selle kaardi jaoks ei leidu praegu ühendatud vaba kohta.</p>}
+          </> : <>
+            <p className="message">{pendingCard?.placeholder||!pendingCard?.verified?"See kaart on skannimata või kontrollimata.":"Selle kaarditüübi mängulahendus pole veel põhikäiguga ühendatud."} Mäng peatub, kuni täpne efekt on saadaval.</p>
+          </>}
+        </section>}
         {game.phase === "meeme" && <section className="paper-card"><span className="eyebrow">MEEME</span><p>Meeme lubab tõsta nupu ükskõik millisele muule mänguvälja kaardile. Sihtkohta jõudes lahenda selle ülesanne, kui maastik pole rüüstatud.</p><div className="meeme-destinations">{Object.values(game.board).filter(card=>card.id!==player.position&&card.kind!=="meeme").map(card=><button key={card.id} onClick={()=>dispatch({type:"MEEME_MOVE",destination:card.id})}>{card.name} ↗</button>)}</div></section>}
         {game.phase === "snatch" && <section className="paper-card"><span className="eyebrow">RABAMINE</span>{player.eliminated?<p>Viimane öökullimuna on kaotatud. Mängija langeb mängust välja ja tema käik lõpeb.</p>:<><p>Võta Uute Kaartide paki pealmine kaart. Öökullimuna ja abiline lähevad sinu kätte; vaenlane või maastik vajab oma kaardi täpseid andmeid.</p></>}<button className="primary full" onClick={() => dispatch({type:"END_SNATCH"})}>{player.eliminated?"Lõpeta käik →":"Võta rabamise kaart →"}</button></section>}
         <section className="paper-card"><span className="eyebrow">MÄNGIJAD</span>{game.players.map(p=><div className="player-row" key={p.id}><i style={{background:p.color}}/><strong>{p.name}</strong><span>🥚 {p.eggs}</span><span>★ {p.points}</span><span title="Punktikaardid">▤ {game.cardLedger.pointsCards[p.id]?.length??0}</span>{p.eliminated && <small>Väljas</small>}</div>)}</section>
