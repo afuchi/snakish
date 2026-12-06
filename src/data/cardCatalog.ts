@@ -28,6 +28,7 @@ export interface EnemyCardDefinition extends CardDefinitionBase {
 export interface HelperCardDefinition extends CardDefinitionBase {
   kind: "helper";
   effectText?: string;
+  replacementFace?: DieFace;
 }
 
 export interface OwlEggCardDefinition extends CardDefinitionBase {
@@ -125,7 +126,9 @@ export function validateCardCatalog(cards: CardDefinition[]): CatalogValidation 
     }
     if (card.kind === "helper") {
       if (candidate.effectText !== undefined && typeof candidate.effectText !== "string") errors.push(`Card ${card.id} has invalid effectText.`);
+      if (candidate.replacementFace !== undefined && !(DIE_FACES as readonly string[]).includes(String(candidate.replacementFace))) errors.push(`Card ${card.id} has invalid replacementFace.`);
       if (typeof candidate.effectText !== "string" || !candidate.effectText.trim()) missing.push("effectText");
+      if (!candidate.replacementFace) missing.push("replacementFace");
     }
 
     if (card.verified && missing.length) errors.push(`Verified card ${card.id} is missing: ${missing.join(", ")}.`);
