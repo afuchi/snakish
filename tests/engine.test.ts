@@ -24,6 +24,13 @@ describe("rune dice", () => {
 });
 
 describe("turn foundation", () => {
+  it("keeps the physical card ledger IDs aligned with opening board slots", () => {
+    expect(initialState.board.home.cardId).toBe(initialState.cardLedger.boardCards.home);
+    for (const slot of ["north", "east", "south", "west"]) {
+      expect(initialState.board[slot].cardId).toBe(initialState.cardLedger.boardCards[slot]);
+    }
+  });
+
   it("allows a player to travel out from Kodu and return along connected roads", () => {
     const outbound = reducer(initialState, { type: "MOVE", destination: "north" });
     expect(outbound.players[0].position).toBe("north");
