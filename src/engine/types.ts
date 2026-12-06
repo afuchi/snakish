@@ -6,6 +6,7 @@ export type LandscapeKind = "home" | "forest" | "village" | "swamp" | "meeme" | 
 export interface Landscape {
   id: string;
   cardId?: string;
+  underCardId?: string;
   name: string;
   kind: LandscapeKind;
   roads: { n: boolean; e: boolean; s: boolean; w: boolean };
