@@ -1,5 +1,5 @@
 import type { Landscape } from "./types";
-import { areRoadConnected } from "./board";
+import { areRoadConnected, adjacentEmptyCoordinates, rotateRoadsClockwise } from "./board";
 
 export type PlacementResult =
   | { ok: true; board: Record<string, Landscape>; placed: Landscape }
@@ -26,4 +26,28 @@ export function removeLandscape(board: Record<string, Landscape>, landscapeId: s
   const next = {...board};
   delete next[landscapeId];
   return next;
+}
+
+export interface LandscapePlacementOption {
+  position: { x: number; y: number };
+  quarterTurns: number;
+  roads: Landscape["roads"];
+}
+
+/** Lists every adjacent position and card rotation that connects to at least one existing road. */
+export function landscapePlacementOptions(
+  board: Record<string, Landscape>,
+  landscape: Landscape
+): LandscapePlacementOption[] {
+  const options: LandscapePlacementOption[] = [];
+  for (const position of adjacentEmptyCoordinates(board)) {
+    for (let quarterTurns = 0; quarterTurns < 4; quarterTurns++) {
+      const roads = rotateRoadsClockwise(landscape.roads, quarterTurns);
+      const candidate = { ...landscape, position, roads };
+      if (Object.values(board).some(existing => areRoadConnected(existing, candidate))) {
+        options.push({ position, quarterTurns, roads });
+      }
+    }
+  }
+  return options;
 }
