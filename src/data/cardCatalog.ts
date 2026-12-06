@@ -22,6 +22,7 @@ export interface EnemyCardDefinition extends CardDefinitionBase {
   kind: "enemy";
   fightRequirement?: Partial<Record<DieFace, number>>;
   escapeRequirement?: Partial<Record<DieFace, number>>;
+  points?: number;
 }
 
 export interface HelperCardDefinition extends CardDefinitionBase {
@@ -117,8 +118,10 @@ export function validateCardCatalog(cards: CardDefinition[]): CatalogValidation 
     if (card.kind === "enemy") {
       if (candidate.fightRequirement !== undefined && !validRequirement(candidate.fightRequirement)) errors.push(`Card ${card.id} has invalid fight requirements.`);
       if (candidate.escapeRequirement !== undefined && !validRequirement(candidate.escapeRequirement)) errors.push(`Card ${card.id} has invalid escape requirements.`);
+      if (candidate.points !== undefined && (!Number.isInteger(candidate.points) || Number(candidate.points) < 1 || Number(candidate.points) > 3)) errors.push(`Card ${card.id} has invalid points.`);
       if (!candidate.fightRequirement) missing.push("fightRequirement");
       if (!candidate.escapeRequirement) missing.push("escapeRequirement");
+      if (candidate.points === undefined) missing.push("points");
     }
     if (card.kind === "helper") {
       if (candidate.effectText !== undefined && typeof candidate.effectText !== "string") errors.push(`Card ${card.id} has invalid effectText.`);
