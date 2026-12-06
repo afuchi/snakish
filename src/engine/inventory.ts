@@ -1,16 +1,19 @@
 import { claimBoardCardForPoints, discardPlayerCard, markPlayerCardUsed, type CardLedger } from "./cardLedger";
+import { substituteDieFace } from "./rules";
+import type { DieFace } from "./types";
 
 export interface InventoryEntry {
   cardId: string;
   kind: string;
   used: boolean;
   placeholder: boolean;
+  replacementFace?: DieFace;
 }
 
 export function playerInventory(ledger:CardLedger,playerId:string):InventoryEntry[] {
   return (ledger.playerCards[playerId]??[]).map(cardId=>{
     const card=ledger.cards[cardId];
-    return {cardId,kind:card.kind,used:card.used,placeholder:!!card.placeholder};
+    return {cardId,kind:card.kind,used:card.used,placeholder:!!card.placeholder,replacementFace:card.replacementFace};
   });
 }
 
@@ -53,4 +56,32 @@ export function awardBoardCardToHelper(
   const reward = claimBoardCardForPoints(spent.ledger, boardSlotId, helperPlayerId);
   if (!reward.ok) return { ok: false, ledger, reason: reward.reason };
   return { ok: true, ledger: reward.ledger, helperCardId, rewardCardId: reward.card.id };
+}
+
+
+export type HelperUseResult =
+  | { ok: true; ledger: CardLedger; dice: DieFace[]; replacementFace: DieFace }
+  | { ok: false; ledger: CardLedger; reason: string };
+
+/** Uses one verified helper to replace one die result, then moves that helper to Used Cards. */
+export function useHelperForDie(
+  ledger: CardLedger,
+  helperCardId: string,
+  playerId: string,
+  dice: DieFace[],
+  dieIndex: number
+): HelperUseResult {
+  const helper = ledger.cards[helperCardId];
+  if (!helper || helper.kind !== "helper" || !helper.verified || helper.placeholder ||
+      helper.used || helper.zone.kind !== "player" || helper.zone.playerId !== playerId ||
+      !helper.replacementFace) {
+    return { ok:false, ledger, reason:"A verified unused helper owned by the active player is required." };
+  }
+  if (dice.length !== 5 || !Number.isInteger(dieIndex) || dieIndex < 0 || dieIndex >= dice.length) {
+    return { ok:false, ledger, reason:"Choose one die from the current five-die roll." };
+  }
+  const replaced = substituteDieFace(dice, dieIndex, helper.replacementFace);
+  const discarded = discardPlayerCard(ledger, helperCardId, playerId);
+  if (!discarded.ok) return { ok:false, ledger, reason:discarded.reason };
+  return { ok:true, ledger:discarded.ledger, dice:replaced, replacementFace:helper.replacementFace };
 }
