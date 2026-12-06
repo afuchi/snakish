@@ -26,6 +26,7 @@ function isLandscape(value: unknown, key: string): boolean {
   if (value.position !== undefined &&
       (!isRecord(value.position) || typeof value.position.x !== "number" || !Number.isFinite(value.position.x) || typeof value.position.y !== "number" || !Number.isFinite(value.position.y))) return false;
   if (value.cardId !== undefined && typeof value.cardId !== "string") return false;
+  if (value.underCardId !== undefined && typeof value.underCardId !== "string") return false;
   if (value.placeholder !== undefined && typeof value.placeholder !== "boolean") return false;
   return true;
 }
