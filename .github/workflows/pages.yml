@@ -1,5 +1,7 @@
 name: Deploy to GitHub Pages
 
+# Build and publish the Vite production bundle from dist/.
+
 on:
   push:
     branches: [main]
