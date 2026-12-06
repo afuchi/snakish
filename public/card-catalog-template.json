@@ -249,7 +249,10 @@
     "id": "placeholder-enemy-01",
     "kind": "enemy",
     "verified": false,
-    "placeholder": true
+    "placeholder": false,
+    "name": "Nugised ja nirgid",
+    "printedText": "Tahavad sinu öökullimune!",
+    "artAsset": "/cards/IMG_20251227_183410.jpg"
   },
   {
     "id": "placeholder-enemy-02",
@@ -393,7 +396,10 @@
     "id": "placeholder-helper-01",
     "kind": "helper",
     "verified": false,
-    "placeholder": true
+    "placeholder": false,
+    "name": "Kirikuõpetaja",
+    "printedText": "Pimedus kõnnib ta kannul.",
+    "artAsset": "/cards/IMG_20251227_183343.jpg"
   },
   {
     "id": "placeholder-helper-02",
