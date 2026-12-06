@@ -52,7 +52,9 @@ export default function App() {
   const [startingRollIndex, setStartingRollIndex] = useState(0);
   const [startingWinner, setStartingWinner] = useState<number | null>(null);
   const [showCardLibrary, setShowCardLibrary] = useState(false);
+  const [readyPlayerId, setReadyPlayerId] = useState<string | null>(null);
   const player = game.players[game.turnIndex];
+  useEffect(() => { setReadyPlayerId(null); }, [player.id]);
   const target = game.challengeTarget ? game.board[game.challengeTarget] : null;
   const pendingCard = game.pendingCardId ? game.cardLedger.cards[game.pendingCardId] : null;
   const pendingLandscape = useMemo<Landscape | null>(() => {
@@ -158,6 +160,7 @@ export default function App() {
         {game.phase === "pending-card" && <section className="paper-card">
           <span className="eyebrow">RABAMISEL TÕMMATUD KAART</span>
           <h2>{pendingCard?.name || (pendingCard?.kind==="enemy"?"Vaenlane":pendingCard?.kind==="landscape"?"Maastik":pendingCard?.kind==="helper"?"Abiline":pendingCard?.kind==="owl-egg"?"Öökullimuna":"Tundmatu kaart")}</h2>
+          {pendingCard?.artAsset&&<img className="encounter-art" src={pendingCard.artAsset} alt="" loading="lazy"/>}
           {pendingCard?.printedText&&<p className="message">{pendingCard.printedText}</p>}
           <p className="subtle">Kaardi ID: {game.pendingCardId}</p>
           {pendingLandscape ? <>
@@ -178,6 +181,7 @@ export default function App() {
         <section className="paper-card"><span className="eyebrow">KAARDIPAKID</span><div className="deck-counts"><div><strong>{game.cardLedger.newCards.length}</strong><span>Uued kaardid</span></div><div><strong>{game.cardLedger.usedCards.length}</strong><span>Kasutatud</span></div><div><strong>{Object.keys(game.cardLedger.boardCards).length}</strong><span>Laual</span></div></div><p className="subtle deck-note">Avakaardid ja mängijate munad on füüsiliste kaartidena eraldi jälgitud. Kaartide efektid on seni kontrollimata.</p><button className="full" onClick={()=>setShowCardLibrary(true)}>Ava kogu kaardikogu →</button></section>
       </aside>
     </div>
+    {readyPlayerId !== player.id && <div className="turn-handoff" role="dialog" aria-modal="true" aria-label={`Mängija ${player.name} käigu algus`}><div className="turn-handoff-card"><span className="eyebrow">MÄNGIJA VAHETUS</span><i className="turn-handoff-pawn" style={{background:player.color}}/><h2>{player.name}</h2><p>Anna mängukoht järgmisele mängijale. Kui oled valmis, jätka oma käiguga.</p><button className="primary full" onClick={()=>setReadyPlayerId(player.id)}>Alusta {player.name} käiku →</button></div></div>}
     {showCardLibrary && <CardLibraryPanel ledger={game.cardLedger} onClose={()=>setShowCardLibrary(false)} onCatalogImported={saveCatalog}/>}
     <footer><span>Automaatne salvestus selles brauseris · Algne mängureegel on aluseks. Kaardid ja osa erireegleid on veel kontrollimata.</span><button onClick={() => {if(confirm("Alustada uut proovimängu?")) {dispatch({type:"RESET"});setStarted(false);setSelected([])}}}>Uus mäng</button></footer>
   </main>;
