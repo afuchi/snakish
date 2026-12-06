@@ -40,6 +40,24 @@ describe("Rabamine card resolution", () => {
     }
   });
 
+
+  it("still performs Rabamine after the active player loses their final egg", () => {
+    const state = withTopCard("owl-egg");
+    const eliminated = {
+      ...state,
+      players: state.players.map((player, index) => index === 0
+        ? { ...player, eggs: 0, eliminated: true }
+        : player)
+    };
+    const next = reducer(eliminated, { type: "END_SNATCH" });
+    expect(next.cardLedger.playerCards.p1).toContain(state.cardLedger.newCards[0]);
+    expect(next.players[0].eggs).toBe(1);
+    expect(next.players[0].eliminated).toBe(true);
+    expect(next.turnIndex).toBe(1);
+    expect(next.phase).toBe("travel");
+    expect(assertLedgerIntegrity(next.cardLedger)).toBe(true);
+  });
+
   it("ends the game when the New Cards deck is empty", () => {
     const state = createGameState(["A", "B"]);
     const empty = { ...state, phase: "snatch" as const, cardLedger: { ...state.cardLedger, newCards: [] } };
