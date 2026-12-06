@@ -144,6 +144,8 @@ export default function App() {
           <div className="dice-row">{game.dice.length ? game.dice.map((die,i) => <button className={selected.includes(i) ? "die selected" : "die"} key={i} onClick={() => toggle(i)} disabled={(game.phase !== "challenge" && game.phase !== "enemy") || !!target?.placeholder} title={faceLabel[die]}><b>{faceGlyph[die]}</b><small>{faceLabel[die]}</small></button>) : Array.from({length:5},(_,i)=><div className="die empty" key={i}>?</div>)}</div>
           {game.phase === "enemy" && pendingCard && <div className="requirement">
             <span className="eyebrow">VAENLASE KAART: {pendingCard.name}</span>
+            {pendingCard.artAsset&&<img className="encounter-art" src={pendingCard.artAsset} alt="" loading="lazy"/>}
+            {pendingCard.printedText&&<p className="message">{pendingCard.printedText}</p>}
             <div className="enemy-approach"><button className={game.enemyApproach==="fight"?"primary":""} onClick={()=>dispatch({type:"CHOOSE_ENEMY_APPROACH",approach:"fight"})}>Võitle</button><button className={game.enemyApproach==="escape"?"primary":""} onClick={()=>dispatch({type:"CHOOSE_ENEMY_APPROACH",approach:"escape"})}>Põgene</button></div>
             <span className="subtle">Võitluse nõue</span><div>{Object.entries(pendingCard.fightRequirement??{}).map(([face,count])=><span className="req" key={face}>{faceGlyph[face as DieFace]} × {count}</span>)}</div>
             <span className="subtle">Põgenemise nõue</span><div>{Object.entries(pendingCard.escapeRequirement??{}).map(([face,count])=><span className="req" key={face}>{faceGlyph[face as DieFace]} × {count}</span>)}</div>
