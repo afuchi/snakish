@@ -190,6 +190,7 @@ describe("helper actions in active rolls", () => {
       playerCards:{...game.cardLedger.playerCards,p1:[...game.cardLedger.playerCards.p1,helperId]}
     };
     const rolling = { ...game, phase:"challenge" as const, challengeTarget:"north",
+      board:{...game.board,north:{...game.board.north,placeholder:false}},
       dice:["ussisona","vibu","nui","kilp","nui"] as DieFace[], cardLedger:ledger };
     const next = reducer(rolling,{type:"USE_HELPER",helperCardId:helperId,dieIndex:4});
     expect(next.dice[4]).toBe("varesejalg");
