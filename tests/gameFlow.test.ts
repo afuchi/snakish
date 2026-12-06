@@ -137,6 +137,18 @@ describe("verified enemy encounters", () => {
     expect(assertLedgerIntegrity(next.cardLedger)).toBe(true);
   });
 
+
+  it("allows switching from fighting to escaping after the dice have been rolled", () => {
+    const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
+    const rolled = { ...drawn, dice:["nui","nui","nui","nui","nui"] as DieFace[] };
+    const switched = reducer(rolled,{type:"CHOOSE_ENEMY_APPROACH",approach:"escape"});
+    expect(switched.enemyApproach).toBe("escape");
+    const escapeRoll = { ...switched, dice:["varesejalg","nui","kilp","vibu","ussisona"] as DieFace[] };
+    const next = reducer(escapeRoll,{type:"RESOLVE_ENEMY"});
+    expect(next.cardLedger.usedCards).toContain(drawn.pendingCardId);
+    expect(next.players[0].eggs).toBe(drawn.players[0].eggs);
+  });
+
   it("discards an escaped enemy without taking an owl egg", () => {
     const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
     const escape = reducer(drawn,{type:"CHOOSE_ENEMY_APPROACH",approach:"escape"});
