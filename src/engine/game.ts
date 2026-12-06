@@ -1,12 +1,12 @@
 import { rollDice, meetsRequirement } from "./dice";
 import type { GameAction, GameState, Landscape, Player } from "./types";
-import { startingEggCount } from "./rules";
+import { resolveEnemyAttempt, startingEggCount } from "./rules";
 import { canTravelBetween, orientRoadsToward, rotateRoadsClockwise } from "./board";
 import { placeLandscape } from "./boardPlacement";
 import type { SetupDeckCard } from "./setup";
 import { createPlaceholderBaseDeck } from "./session";
 import { createOpeningSession } from "./session";
-import { claimBoardCardForPoints, claimRevealedCard, discardPlayerCard, drawToBoard, placeRevealedCardOnBoard, revealTopCard } from "./cardLedger";
+import { claimBoardCardForPoints, claimRevealedCard, claimRevealedCardForPoints, discardPlayerCard, discardRevealedCard, drawToBoard, placeRevealedCardOnBoard, revealTopCard } from "./cardLedger";
 
 const home: Landscape = {
   id: "home", name: "Kodu", kind: "home", position: { x: 0, y: 0 },
@@ -67,7 +67,7 @@ export function createGameState(names: string[], startingPlayerIndex = 0, deck: 
     ...card, roads: { ...card.roads }, requirement: { ...card.requirement },
     position: card.position ? { ...card.position } : undefined
   }])),
-  turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, pendingCardId: null,
+  turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, pendingCardId: null, enemyApproach: null,
   message: `${players[startingPlayerIndex].name}: sinu käik. Vali ühendatud maastik.`, round: 1
   };
 }
@@ -94,17 +94,33 @@ export function reducer(state: GameState, action: GameAction): GameState {
       if (destination.looted) return { ...state, players, phase: "snatch", message: `Liikusid Meeme abil asukohta: ${destination.name}. Rüüstatud maastikul pole ülesannet.` };
       return { ...state, players, phase: "challenge", challengeTarget: destination.id, dice: [], rerollsLeft: 2, message: `Liikusid Meeme abil asukohta: ${destination.name}. Täida selle ülesanne!` };
     }
-    case "ROLL":
-      if (state.phase !== "challenge" || state.dice.length || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder) return state;
+    case "ROLL": {
+      const landscapeReady = state.phase === "challenge" && !!state.challengeTarget && !state.board[state.challengeTarget]?.placeholder;
+      const enemy = state.pendingCardId ? state.cardLedger.cards[state.pendingCardId] : null;
+      const enemyReady = state.phase === "enemy" && !!state.enemyApproach && !!enemy && enemy.kind === "enemy" &&
+        !!enemy.verified && !enemy.placeholder && !!enemy.fightRequirement && !!enemy.escapeRequirement;
+      if ((!landscapeReady && !enemyReady) || state.dice.length) return state;
       return { ...state, dice: rollDice(), message: "Täringud veeretatud. Soovi korral jäta sobivad sümbolid alles ja veereta teisi uuesti." };
+    }
     case "REROLL": {
-      if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || !state.dice.length || state.rerollsLeft <= 0) return state;
+      const landscapeReady = state.phase === "challenge" && !!state.challengeTarget && !state.board[state.challengeTarget]?.placeholder;
+      const enemy = state.pendingCardId ? state.cardLedger.cards[state.pendingCardId] : null;
+      const enemyReady = state.phase === "enemy" && !!state.enemyApproach && !!enemy && enemy.kind === "enemy" &&
+        !!enemy.verified && !enemy.placeholder && !!enemy.fightRequirement && !!enemy.escapeRequirement;
+      if ((!landscapeReady && !enemyReady) || !state.dice.length || state.rerollsLeft <= 0) return state;
       const valid = [...new Set(action.indexes)].filter(i => Number.isInteger(i) && i >= 0 && i < state.dice.length);
       if (!valid.length) return state;
       const dice = [...state.dice];
       const fresh = rollDice(valid.length);
       valid.forEach((index, i) => { dice[index] = fresh[i]; });
       return { ...state, dice, rerollsLeft: state.rerollsLeft - 1, message: "Uus vise tehtud." };
+    }
+    case "CHOOSE_ENEMY_APPROACH": {
+      if (state.phase !== "enemy" || !state.pendingCardId) return state;
+      const enemy = state.cardLedger.cards[state.pendingCardId];
+      if (!enemy || enemy.kind !== "enemy" || !enemy.verified || enemy.placeholder) return state;
+      return { ...state, enemyApproach: action.approach,
+        message: action.approach === "fight" ? "Valisid võitluse. Võid otsuse täringute veeretamise ajal muuta." : "Valisid põgenemise. Võid otsuse täringute veeretamise ajal muuta." };
     }
     case "RESOLVE_CHALLENGE": {
       if (state.phase !== "challenge" || !state.challengeTarget || state.board[state.challengeTarget]?.placeholder || !state.dice.length) return state;
@@ -146,6 +162,55 @@ export function reducer(state: GameState, action: GameAction): GameState {
       return { ...state, cardLedger, players, phase: "snatch",
         message: `Ülesanne ebaõnnestus. Naased koju.${eggsLost ? " Kaotasid ühe öökullimuna." : ""} Jätka rabamisega.` };
     }
+    case "RESOLVE_ENEMY": {
+      if (state.phase !== "enemy" || !state.pendingCardId || !state.enemyApproach || state.dice.length !== 5) return state;
+      const enemy = state.cardLedger.cards[state.pendingCardId];
+      if (!enemy || enemy.kind !== "enemy" || !enemy.verified || enemy.placeholder ||
+          !enemy.fightRequirement || !enemy.escapeRequirement || enemy.points === undefined) return state;
+      const result = resolveEnemyAttempt(state.dice,
+        { fightRequirement: enemy.fightRequirement, escapeRequirement: enemy.escapeRequirement },
+        state.enemyApproach);
+      let cardLedger = state.cardLedger;
+      let players = state.players;
+      let message = "";
+      if (result === "victory") {
+        const claimed = claimRevealedCardForPoints(cardLedger, enemy.id, player.id);
+        if (!claimed.ok) return state;
+        cardLedger = claimed.ledger;
+        players = players.map(p => p.id === player.id ? { ...p, points: p.points + enemy.points! } : p);
+        message = `${enemy.name ?? "Vaenlane"} alistati. Said ${enemy.points} punkti.`;
+      } else if (result === "escaped") {
+        const discarded = discardRevealedCard(cardLedger, enemy.id);
+        if (!discarded.ok) return state;
+        cardLedger = discarded.ledger;
+        message = `${enemy.name ?? "Vaenlane"} eest õnnestus põgeneda.`;
+      } else {
+        const discardedEnemy = discardRevealedCard(cardLedger, enemy.id);
+        if (!discardedEnemy.ok) return state;
+        cardLedger = discardedEnemy.ledger;
+        const eggId = (cardLedger.playerCards[player.id] ?? []).find(id => cardLedger.cards[id]?.kind === "owl-egg");
+        if (eggId) {
+          const discardedEgg = discardPlayerCard(cardLedger, eggId, player.id);
+          if (discardedEgg.ok) cardLedger = discardedEgg.ledger;
+        }
+        players = players.map(p => p.id === player.id
+          ? { ...p, eggs: Math.max(0, p.eggs - 1), eliminated: p.eggs - 1 <= 0 }
+          : p);
+        message = `Vaenlasega läks halvasti. Kaotasid ühe öökullimuna.`;
+      }
+      if (cardLedger.newCards.length === 0) {
+        return { ...state, cardLedger, players, phase: "finished", pendingCardId: null, enemyApproach: null,
+          message: `${message} Uute Kaartide pakk sai tühjaks. Mäng lõppes.` };
+      }
+      const next = players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
+      const wrapped = next < 0 ? players.findIndex(p => !p.eliminated) : next;
+      if (wrapped < 0) return { ...state, cardLedger, players, phase: "finished", pendingCardId: null, enemyApproach: null,
+        message: `${message} Kõik mängijad on mängust väljas.` };
+      return { ...state, cardLedger, players, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2,
+        challengeTarget: null, pendingCardId: null, enemyApproach: null,
+        round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
+        message: `${message} ${players[wrapped].name}: sinu käik.` };
+    }
     case "PLACE_LANDSCAPE": {
       if (state.phase !== "pending-card" || !state.pendingCardId) return state;
       const card = state.cardLedger.cards[state.pendingCardId];
@@ -173,7 +238,7 @@ export function reducer(state: GameState, action: GameAction): GameState {
       const next = state.players.findIndex((p, i) => i > state.turnIndex && !p.eliminated);
       const wrapped = next < 0 ? state.players.findIndex(p => !p.eliminated) : next;
       if (wrapped < 0) return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, phase: "finished", message: "Kõik mängijad on mängust väljas." };
-      return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, turnIndex: wrapped,
+      return { ...state, board, cardLedger: ledger.ledger, pendingCardId: null, enemyApproach: null, turnIndex: wrapped,
         phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null,
         round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
         message: `${card.name} lisati mänguväljakule. ${state.players[wrapped].name}: sinu käik.` };
@@ -196,12 +261,18 @@ export function reducer(state: GameState, action: GameAction): GameState {
         const wrapped = next < 0 ? players.findIndex(p => !p.eliminated) : next;
         if (wrapped < 0) return { ...state, cardLedger: claimed.ledger, players, phase: "finished", message: "Kõik mängijad on mängust väljas." };
         return { ...state, cardLedger: claimed.ledger, players, turnIndex: wrapped, phase: "travel", dice: [], rerollsLeft: 2,
-          challengeTarget: null, pendingCardId: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
+          challengeTarget: null, pendingCardId: null, enemyApproach: null, round: state.round + (wrapped <= state.turnIndex ? 1 : 0),
           message: draw.card.kind === "owl-egg"
             ? `${player.name} sai rabamisel öökullimuna juurde. ${players[wrapped].name}: sinu käik.`
             : `${player.name} sai rabamisel abilise. ${players[wrapped].name}: sinu käik.` };
       }
-      return { ...state, cardLedger: draw.ledger, pendingCardId: draw.card.id, phase: "pending-card",
+      if (draw.card.kind === "enemy" && draw.card.verified && !draw.card.placeholder &&
+          draw.card.fightRequirement && draw.card.escapeRequirement && draw.card.points !== undefined) {
+        return { ...state, cardLedger: draw.ledger, pendingCardId: draw.card.id, phase: "enemy",
+          dice: [], rerollsLeft: 2, enemyApproach: "fight",
+          message: `${draw.card.name ?? "Vaenlane"} ilmus! Alusta võitlusest või vali põgenemine.` };
+      }
+      return { ...state, cardLedger: draw.ledger, pendingCardId: draw.card.id, phase: "pending-card", enemyApproach: null,
         message: draw.ledger.newCards.length === 0
           ? "See oli Uute Kaartide paki viimane kaart. Selle täpne lahendamine vajab kaardi skanni; seejärel lõpeb mäng."
           : draw.card.kind === "enemy"
