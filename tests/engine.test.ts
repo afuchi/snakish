@@ -10,6 +10,13 @@ describe("rune dice", () => {
     expect(meetsRequirement(roll, { ussisona: 2, varesejalg: 1 })).toBe(false);
   });
 
+  it("rejects empty requirements and rolls that do not contain five dice", () => {
+    const complete: DieFace[] = ["ussisona", "varesejalg", "nui", "kilp", "vibu"];
+    expect(meetsRequirement(complete, {})).toBe(false);
+    expect(meetsRequirement(complete.slice(0, 4), { ussisona: 1 })).toBe(false);
+    expect(meetsRequirement(complete, { ussisona: 0 })).toBe(false);
+  });
+
   it("uses two Muhu Mänd symbols as one missing symbol", () => {
     const roll: DieFace[] = ["ussisona", "muhu-mand", "muhu-mand", "kilp", "nui"];
     expect(meetsRequirement(roll, { ussisona: 1, varesejalg: 1 })).toBe(true);
