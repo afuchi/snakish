@@ -108,7 +108,11 @@ export function parseGameSave(source: string): GameState | null {
   if (playerIds.size !== value.players.length ||
       (value.phase === "challenge" && (!value.challengeTarget || !value.board[value.challengeTarget])) ||
       (value.phase === "pending-card" && (!value.pendingCardId || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId))) ||
-      (value.phase === "enemy" && (!value.pendingCardId || !value.enemyApproach || !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId)))) return null;
+      (value.phase === "enemy" && (!value.pendingCardId || !value.enemyApproach ||
+        !(value.cardLedger as Record<string, any>).revealedCards.includes(value.pendingCardId) ||
+        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.kind !== "enemy" ||
+        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.verified !== true ||
+        (value.cardLedger as Record<string, any>).cards[value.pendingCardId]?.placeholder === true))) return null;
 
   return value as unknown as GameState;
 }
