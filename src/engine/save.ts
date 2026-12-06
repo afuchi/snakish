@@ -13,6 +13,10 @@ function isStringArrayRecord(value: unknown): value is Record<string, string[]> 
   return isRecord(value) && Object.values(value).every(isStringArray);
 }
 
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return isRecord(value) && Object.values(value).every(item => typeof item === "string");
+}
+
 function isLandscape(value: unknown, key: string): boolean {
   if (!isRecord(value) || value.id !== key || typeof value.name !== "string" ||
       !["home", "forest", "village", "swamp", "meeme", "unknown"].includes(String(value.kind))) return false;
@@ -36,7 +40,7 @@ function isLandscape(value: unknown, key: string): boolean {
 function isCardLedger(value: unknown): boolean {
   if (!isRecord(value) || !isRecord(value.cards) ||
       !isStringArray(value.newCards) || !isStringArray(value.usedCards) ||
-      !isStringArrayRecord(value.boardCards) || !isStringArrayRecord(value.playerCards) ||
+      !isStringRecord(value.boardCards) || !isStringArrayRecord(value.playerCards) ||
       !isStringArrayRecord(value.pointsCards) || !isStringArray(value.revealedCards) ||
       !isStringArray(value.removedCards)) return false;
   for (const [id, raw] of Object.entries(value.cards)) {
