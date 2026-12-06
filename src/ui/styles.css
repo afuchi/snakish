@@ -305,3 +305,10 @@ button:hover:not(:disabled){background:linear-gradient(#fff9e6,#eee3c5)}
 .scan-assign-actions{display:flex;flex-wrap:wrap;gap:8px}
 .scan-preview>small{max-width:520px;color:#786b4f;font-size:11px;text-align:center}
 @media(max-width:600px){.scan-tools{align-items:stretch;flex-direction:column}.scan-tools button{width:100%}}
+
+.turn-handoff{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(31,25,17,.78);backdrop-filter:blur(5px)}
+.turn-handoff-card{width:min(100%,430px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:30px 26px;border:2px solid #9c8151;border-radius:14px;background:#f4e8c8;box-shadow:0 20px 70px #0008;text-align:center}
+.turn-handoff-card h2{margin:0;font-family:Georgia,serif;font-size:clamp(28px,6vw,42px)}
+.turn-handoff-card p{max-width:320px;margin:0 0 8px;color:#68583c;line-height:1.5}
+.turn-handoff-pawn{width:32px;height:42px;border:3px solid #6f5635;border-radius:48% 48% 35% 35%;box-shadow:inset -5px -4px 0 #0002,0 4px 0 #8e754e}
+.turn-handoff-card button{max-width:320px}
