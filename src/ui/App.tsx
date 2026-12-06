@@ -152,7 +152,7 @@ export default function App() {
           <p className="subtle">Kaardi ID: {game.pendingCardId}</p>
           {pendingLandscape ? <>
             <p className="message">Vali mänguväljakul tühi koht ja kaardi pöörang nii, et teed ühenduksid.</p>
-            <div className="landscape-placement-options">{pendingPlacementOptions.map((option,index)=><button key={`${option.position.x},${option.position.y},${option.quarterTurns}`} onClick={()=>dispatch({type:"PLACE_LANDSCAPE",x:option.position.x,y:option.position.y,quarterTurns:option.quarterTurns})}>
+            <div className="landscape-placement-options">{pendingPlacementOptions.map(option=><button key={`${option.position.x},${option.position.y},${option.quarterTurns}`} onClick={()=>dispatch({type:"PLACE_LANDSCAPE",x:option.position.x,y:option.position.y,quarterTurns:option.quarterTurns})}>
               Koht {option.position.x},{option.position.y} · pööre {option.quarterTurns*90}°
             </button>)}</div>
             {!pendingPlacementOptions.length&&<p className="subtle">Selle kaardi jaoks ei leidu praegu ühendatud vaba kohta.</p>}
