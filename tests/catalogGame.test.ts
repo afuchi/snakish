@@ -9,7 +9,7 @@ describe("transcribed card catalogue in new games", () => {
       if (card.kind !== "landscape" || index > 4) return card;
       return {
         ...card,
-        name: `Test Landscape ${index + 1}`,
+        name: `Test Landscape ${index}`,
         verified: true,
         placeholder: false,
         roads: { n: true, e: false, s: false, w: false },
