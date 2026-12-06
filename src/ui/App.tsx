@@ -183,13 +183,22 @@ export default function App() {
   </main>;
 }
 function LandscapeCard({card,players}:{card:any;players:any[]}) {
-  return <div className={`landscape ${card.kind} ${card.looted?"looted":""}`}>
+  const roads = (["n","e","s","w"] as const).filter(direction => card.roads?.[direction]);
+  return <div className={`landscape ${card.kind} ${card.looted?"looted":""} ${card.evilMark?"evil-mark":""}`}>
     {card.artAsset&&<img className="landscape-art" src={card.artAsset} alt="" loading="lazy"/>}
+    <div className="landscape-scene" aria-hidden="true">
+      <span className="scene-sun"/>
+      <span className="scene-hill scene-hill-back"/>
+      <span className="scene-hill scene-hill-front"/>
+      <span className="scene-tree scene-tree-one"/>
+      <span className="scene-tree scene-tree-two"/>
+    </div>
+    <div className="road-map" aria-hidden="true">{roads.map(direction=><i key={direction} className={`road road-${direction}`}/>)}</div>
     <span className="land-kind">{card.kind==="home"?"KODU":card.kind==="meeme"?"MEEME":card.kind==="landscape"?"MAASTIK":card.kind.toUpperCase()}</span>
     <strong>{card.name}</strong>
     {card.printedText&&<small className="landscape-copy">{card.printedText}</small>}
-    <div className="land-bottom"><span>{card.points ? "★".repeat(card.points) : "✧"}</span><span>{Object.keys(card.roads).filter(k=>card.roads[k as keyof typeof card.roads]).join(" · ")}</span></div>
-    <div className="pawn-stack">{players.filter(p=>p.position===card.id).map(p=><i key={p.id} style={{background:p.color}} title={p.name}/>)}</div>
+    <div className="land-bottom"><span>{card.points ? "★".repeat(card.points) : "✧"}</span><span>{roads.map(direction=>({n:"N",e:"E",s:"S",w:"W"}[direction])).join(" · ")}</span></div>
+    <div className="pawn-stack">{players.filter(p=>p.position===card.id).map(p=><i key={p.id} className="wood-pawn" style={{background:p.color}} title={p.name}/>)}</div>
     {card.cardId&&<small className="placeholder">{card.cardId}{card.underCardId?" · uus kaart all":""}</small>}
   </div>;
 }
