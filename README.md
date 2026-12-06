@@ -20,7 +20,7 @@ The engine follows the publisher's printed base-game sequence where card data ar
 - Landscape challenges use one initial five-die roll and up to two rerolls.
 - A successful landscape is moved to the player's scoring-card pile; a face-down New Cards card is placed beneath the face-up looted-landscape marker.
 - A failed landscape returns the player home; an evil-mark landscape also costs one owl egg. Rabamine still follows a failed challenge.
-- Rabamine reveals the next New Cards card. Owl eggs enter the player's inventory and add a life; helpers enter the player's inventory; verified landscapes can be placed in connected empty coordinates, and verified enemies enter a fight-or-escape encounter.
+- Rabamine reveals the next New Cards card. Owl eggs enter the player's inventory and add a life; helpers enter the player's inventory and can replace one selected die with their transcribed symbol; verified landscapes can be placed in connected empty coordinates, and verified enemies enter a fight-or-escape encounter.
 - The game ends when the New Cards deck is exhausted. Final standings include eliminated players.
 
 Unscanned enemy and landscape cards deliberately pause the session until their exact printed requirements and roads are transcribed. Placeholder point values are not awarded as real points. The engine does not invent missing card effects.
@@ -105,7 +105,7 @@ Confirm the necessary rights before distributing original game artwork or a publ
 
 - `boardPlacement.ts`: validates new transcribed landscapes against occupied coordinates and reciprocal road connectivity, and generates valid placement rotations for Rabamine.
 - `encounter.ts`: explicit encounter phases for approach choice, five-die roll, bounded rerolls and resolution against separately transcribed fight/escape requirements. Verified enemy cards now run through the main reducer, including fight/escape switching, points, egg loss and Used Cards.
-- `inventory.ts`: player inventory views, helper activation gated on non-placeholder transcribed cards, and a helper reward transfer foundation for decisive outside assistance.
+- `inventory.ts`: player inventory views, one-use verified helper substitution, and a helper reward transfer foundation for decisive outside assistance.
 - `scoring.ts`: score table and egg-loss/elimination helpers. It deliberately does not invent an official points threshold or victory condition.
 - `multiplayer.ts`: versioned room snapshots, revision-checked commands, active-player authorization, host-only room administration, connection status and a transport-neutral reconnecting client adapter. A deployable online service and real-time transport still need a server/provider.
 
