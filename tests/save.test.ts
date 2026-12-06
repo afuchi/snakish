@@ -32,6 +32,17 @@ describe("local game save validation", () => {
     expect(parseGameSave(JSON.stringify(invalidTurn))).toBeNull();
   });
 
+
+  it("rejects malformed board records and excessive reroll counts", () => {
+    const state = createGameState(["A", "B"]);
+    const badBoard = structuredClone(state) as any;
+    badBoard.board.north.roads.n = "yes";
+    expect(parseGameSave(JSON.stringify(badBoard))).toBeNull();
+
+    const badRerolls = { ...state, rerollsLeft: 99 };
+    expect(parseGameSave(JSON.stringify(badRerolls))).toBeNull();
+  });
+
   it("rejects a challenge save whose target no longer exists", () => {
     const state = createGameState(["A", "B"]);
     const invalid = { ...state, phase: "challenge", challengeTarget: "missing" };
