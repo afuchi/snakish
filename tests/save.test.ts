@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGameState } from "../src/engine/game";
+import { createGameState, reducer } from "../src/engine/game";
+import { createPlaceholderBaseDeck } from "../src/engine/session";
 import { parseGameSave } from "../src/engine/save";
 
 describe("local game save validation", () => {
@@ -15,6 +16,21 @@ describe("local game save validation", () => {
     delete legacy.cardLedger.revealedCards;
     delete legacy.pendingCardId;
     expect(parseGameSave(JSON.stringify(legacy))).not.toBeNull();
+  });
+
+
+  it("restores a saved verified enemy encounter", () => {
+    const deck = createPlaceholderBaseDeck().map(card => card.kind === "enemy"
+      ? { ...card, verified:true, placeholder:false, name:card.id,
+          fightRequirement:{ussisona:1}, escapeRequirement:{varesejalg:1}, points:2 }
+      : card);
+    const game = createGameState(["A","B"],0,deck);
+    const enemyId = game.cardLedger.newCards.find(id => game.cardLedger.cards[id].kind === "enemy")!;
+    const arranged = { ...game, phase:"snatch" as const,
+      cardLedger:{ ...game.cardLedger, newCards:[enemyId,...game.cardLedger.newCards.filter(id=>id!==enemyId)] } };
+    const encounter = reducer(arranged,{type:"END_SNATCH"});
+    expect(encounter.phase).toBe("enemy");
+    expect(parseGameSave(JSON.stringify(encounter))).not.toBeNull();
   });
 
   it("rejects malformed JSON and structurally incomplete saves", () => {
