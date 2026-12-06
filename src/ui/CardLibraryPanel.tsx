@@ -13,7 +13,10 @@ const zoneLabel = (card:CardInstance) => {
   if(card.zone.kind==="used-cards") return "Kasutatud kaardid";
   if(card.zone.kind==="removed") return "Eemaldatud";
   if(card.zone.kind==="board") return "Laual";
-  return "Mängija käes";
+  if(card.zone.kind==="points") return "Punktikaardid";
+  if(card.zone.kind==="revealed") return "Avatud kaart";
+  if(card.zone.kind==="player") return "Mängija käes";
+  return "Tundmatu asukoht";
 };
 
 export default function CardLibraryPanel({ledger,onClose}:{ledger:CardLedger;onClose:()=>void}) {
