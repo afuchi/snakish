@@ -42,6 +42,6 @@ describe("player card inventory",()=>{
   if(!result.ok)return;
   expect(result.dice[4]).toBe("varesejalg");
   expect(result.ledger.usedCards).toContain("helper-real");
-  expect(result.ledger.playerCards.p1).toBeUndefined();
+  expect(result.ledger.playerCards.p1).toEqual([]);
  });
 });
