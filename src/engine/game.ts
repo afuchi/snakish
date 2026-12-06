@@ -40,9 +40,9 @@ export function createGameState(names: string[], startingPlayerIndex = 0, deck: 
     const definition = cardById.get(cardId);
     if (index === 0) {
       return { ...fallback, cardId, name: definition?.name ?? fallback.name,
-        roads: definition?.verified && definition.roads ? { ...definition.roads } : { ...fallback.roads } };
+        roads: definition?.verified && !definition.placeholder && definition.roads ? { ...definition.roads } : { ...fallback.roads } };
     }
-    if (definition?.verified && definition.kind === "landscape" && definition.name && definition.roads &&
+    if (definition?.verified && !definition.placeholder && definition.kind === "landscape" && definition.name && definition.roads &&
         definition.requirement && definition.points !== undefined && definition.evilMark !== undefined) {
       const inward = ({ north: "s", east: "w", south: "n", west: "e" } as const)[fallback.id as "north" | "east" | "south" | "west"];
       const oriented = orientRoadsToward(definition.roads, inward);
