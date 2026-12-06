@@ -40,6 +40,8 @@ export function createGameState(names: string[], startingPlayerIndex = 0, deck: 
     const definition = cardById.get(cardId);
     if (index === 0) {
       return { ...fallback, cardId, name: definition?.name ?? fallback.name,
+        printedText: definition?.verified && !definition.placeholder ? definition.printedText : undefined,
+        artAsset: definition?.verified && !definition.placeholder ? definition.artAsset : undefined,
         roads: definition?.verified && !definition.placeholder && definition.roads ? { ...definition.roads } : { ...fallback.roads } };
     }
     if (definition?.verified && !definition.placeholder && definition.kind === "landscape" && definition.name && definition.roads &&
@@ -49,6 +51,7 @@ export function createGameState(names: string[], startingPlayerIndex = 0, deck: 
       const isMeeme = definition.name.trim().toLocaleLowerCase() === "meeme";
       return { ...fallback, cardId, name: definition.name, kind: isMeeme ? "meeme" as const : "landscape" as const,
         roads: oriented.roads, requirement: { ...definition.requirement }, points: definition.points,
+        printedText: definition.printedText, artAsset: definition.artAsset,
         evilMark: definition.evilMark, placeholder: false };
     }
     return { ...fallback, cardId, placeholder: true };
