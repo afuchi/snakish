@@ -110,3 +110,53 @@ describe("Rabamine landscape placement", () => {
     expect(placed.cardLedger.boardCards[finalCardId]).toBe(finalCardId);
   });
 });
+
+describe("verified enemy encounters", () => {
+  function enemyGame() {
+    const deck = createPlaceholderBaseDeck().map(card => card.kind === "enemy"
+      ? { ...card, verified:true, placeholder:false, name:card.id,
+          fightRequirement:{ussisona:1}, escapeRequirement:{varesejalg:1}, points:2 }
+      : card);
+    const game = createGameState(["A","B"],0,deck);
+    const enemyId = game.cardLedger.newCards.find(id => game.cardLedger.cards[id].kind === "enemy");
+    if (!enemyId) throw new Error("No enemy remains in New Cards");
+    return { ...game, phase:"snatch" as const,
+      cardLedger:{ ...game.cardLedger, newCards:[enemyId,...game.cardLedger.newCards.filter(id=>id!==enemyId)] } };
+  }
+
+  it("awards a defeated enemy to the player's scoring pile", () => {
+    const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
+    expect(drawn.phase).toBe("enemy");
+    const rolled = { ...drawn, dice:["ussisona","nui","kilp","vibu","varesejalg"] as const };
+    const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
+    expect(next.players[0].points).toBe(2);
+    expect(next.cardLedger.pointsCards.p1).toContain(drawn.pendingCardId);
+    expect(next.phase).toBe("travel");
+    expect(next.turnIndex).toBe(1);
+    expect(assertLedgerIntegrity(next.cardLedger)).toBe(true);
+  });
+
+  it("discards an escaped enemy without taking an owl egg", () => {
+    const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
+    const escape = reducer(drawn,{type:"CHOOSE_ENEMY_APPROACH",approach:"escape"});
+    const rolled = { ...escape, dice:["varesejalg","nui","kilp","vibu","ussisona"] as const };
+    const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
+    expect(next.cardLedger.usedCards).toContain(drawn.pendingCardId);
+    expect(next.players[0].eggs).toBe(drawn.players[0].eggs);
+    expect(next.players[0].points).toBe(0);
+    expect(next.phase).toBe("travel");
+    expect(assertLedgerIntegrity(next.cardLedger)).toBe(true);
+  });
+
+  it("discards a failed enemy and one egg while leaving the pawn on its landscape", () => {
+    const drawn = reducer(enemyGame(),{type:"END_SNATCH"});
+    const onLandscape = { ...drawn, players:drawn.players.map((p,i)=>i===0?{...p,position:"north"}:p) };
+    const rolled = { ...onLandscape, dice:["vibu","nui","kilp","vibu","nui"] as const };
+    const next = reducer(rolled,{type:"RESOLVE_ENEMY"});
+    expect(next.players[0].position).toBe("north");
+    expect(next.players[0].eggs).toBe(drawn.players[0].eggs-1);
+    expect(next.cardLedger.usedCards).toContain(drawn.pendingCardId);
+    expect(next.cardLedger.usedCards.some(id=>next.cardLedger.cards[id].kind==="owl-egg")).toBe(true);
+    expect(assertLedgerIntegrity(next.cardLedger)).toBe(true);
+  });
+});
