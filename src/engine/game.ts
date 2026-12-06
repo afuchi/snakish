@@ -1,7 +1,9 @@
 import { rollDice, meetsRequirement } from "./dice";
 import type { GameAction, GameState, Landscape, Player } from "./types";
 import { startingEggCount } from "./rules";
-import { canTravelBetween } from "./board";
+import { canTravelBetween, orientRoadsToward } from "./board";
+import type { SetupDeckCard } from "./setup";
+import { createPlaceholderBaseDeck } from "./session";
 import { createOpeningSession } from "./session";
 import { claimBoardCardForPoints, claimRevealedCard, discardPlayerCard, drawToBoard, revealTopCard } from "./cardLedger";
 
@@ -26,22 +28,38 @@ export function createPlayers(names: string[]): Player[] {
   }));
 }
 
-export function createGameState(names: string[], startingPlayerIndex = 0): GameState {
+export function createGameState(names: string[], startingPlayerIndex = 0, deck: SetupDeckCard[] = createPlaceholderBaseDeck()): GameState {
   const players = createPlayers(names);
   if (!Number.isInteger(startingPlayerIndex) || startingPlayerIndex < 0 || startingPlayerIndex >= players.length) {
     throw new RangeError("Starting player index is outside the player list.");
   }
-  const session = createOpeningSession(players.map(player => player.id));
+  const session = createOpeningSession(players.map(player => player.id), Math.random, deck);
+  const cardById = new Map(deck.map(card => [card.id, card]));
+  const boardCards = [home, ...starters].map((fallback, index) => {
+    const cardId = index === 0 ? session.homeCardId : session.openingLandscapeCardIds[index - 1];
+    const definition = cardById.get(cardId);
+    if (index === 0) {
+      return { ...fallback, cardId, name: definition?.name ?? fallback.name,
+        roads: definition?.verified && definition.roads ? { ...definition.roads } : { ...fallback.roads } };
+    }
+    if (definition?.verified && definition.kind === "landscape" && definition.name && definition.roads &&
+        definition.requirement && definition.points !== undefined && definition.evilMark !== undefined) {
+      const inward = ({ north: "s", east: "w", south: "n", west: "e" } as const)[fallback.id as "north" | "east" | "south" | "west"];
+      const oriented = orientRoadsToward(definition.roads, inward);
+      const isMeeme = definition.name.trim().toLocaleLowerCase() === "meeme";
+      return { ...fallback, cardId, name: definition.name, kind: isMeeme ? "meeme" as const : "landscape" as const,
+        roads: oriented.roads, requirement: { ...definition.requirement }, points: definition.points,
+        evilMark: definition.evilMark, placeholder: false };
+    }
+    return { ...fallback, cardId, placeholder: true };
+  });
   return {
   players,
   cardLedger: session.ledger,
   homeCardId: session.homeCardId,
   openingLandscapeCardIds: session.openingLandscapeCardIds,
-  board: Object.fromEntries([home, ...starters].map((card, index) => [card.id, {
-    ...card,
-    cardId: index === 0 ? session.homeCardId : session.openingLandscapeCardIds[index - 1],
-    roads: { ...card.roads },
-    requirement: { ...card.requirement },
+  board: Object.fromEntries(boardCards.map(card => [card.id, {
+    ...card, roads: { ...card.roads }, requirement: { ...card.requirement },
     position: card.position ? { ...card.position } : undefined
   }])),
   turnIndex: startingPlayerIndex, phase: "travel", dice: [], rerollsLeft: 2, challengeTarget: null, pendingCardId: null,
