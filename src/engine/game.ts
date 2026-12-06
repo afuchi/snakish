@@ -173,8 +173,9 @@ export function reducer(state: GameState, action: GameAction): GameState {
             ? "Rabamisel tuli maastikukaart. Selle teed ja ülesanne tuleb füüsiliselt kaardilt üle kanda."
             : "Rabamisel tuli tundmatu kaart. Kontrolli selle füüsilist tüüpi enne jätkamist." };
     }
-    case "RESET": return createGameState(state.players.map(p => p.name));
-    case "NEW_GAME": return createGameState(action.names, action.startingPlayerIndex);
+    case "RESET": return createGameState(state.players.map(p => p.name), 0,
+      Object.values(state.cardLedger.cards).map(({ zone, used, ...card }) => card));
+    case "NEW_GAME": return createGameState(action.names, action.startingPlayerIndex, action.deck);
     default: return state;
   }
 }
