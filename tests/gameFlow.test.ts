@@ -98,7 +98,12 @@ describe("Rabamine landscape placement", () => {
   it("ends the game after the final New Cards landscape is placed", () => {
     const state = verifiedLandscapeGame();
     const finalCardId = state.cardLedger.newCards[0];
-    const final = { ...state, cardLedger:{ ...state.cardLedger, newCards:[finalCardId] } };
+    const rest = state.cardLedger.newCards.slice(1);
+    const cards = { ...state.cardLedger.cards };
+    rest.forEach(id => { cards[id] = { ...cards[id], zone:{kind:"used-cards"} }; });
+    const final = { ...state, cardLedger:{
+      ...state.cardLedger, cards, newCards:[finalCardId], usedCards:[...state.cardLedger.usedCards,...rest]
+    } };
     const revealed = reducer(final,{type:"END_SNATCH"});
     const placed = reducer(revealed,{type:"PLACE_LANDSCAPE",x:0,y:-2,quarterTurns:0});
     expect(placed.phase).toBe("finished");
