@@ -1,7 +1,7 @@
 export const DIE_FACES = ["ussisona", "vibu", "nui", "kilp", "varesejalg", "muhu-mand"] as const;
 export type DieFace = typeof DIE_FACES[number];
 export type PlayerId = string;
-export type LandscapeKind = "home" | "forest" | "village" | "swamp" | "meeme" | "unknown";
+export type LandscapeKind = "home" | "landscape" | "forest" | "village" | "swamp" | "meeme" | "unknown";
 
 export interface Landscape {
   id: string;
