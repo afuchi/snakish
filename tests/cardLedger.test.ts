@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertLedgerIntegrity, claimBoardCard, claimBoardCardForPoints, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed, revealTopCard, claimRevealedCard } from "../src/engine/cardLedger";
+import { assertLedgerIntegrity, claimBoardCard, claimBoardCardForPoints, placeRevealedCardOnBoard, createCardLedger, discardBoardCard, discardPlayerCard, drawToBoard, markPlayerCardUsed, revealTopCard, claimRevealedCard } from "../src/engine/cardLedger";
 import type { SetupDeckCard } from "../src/engine/setup";
 
 const deck: SetupDeckCard[] = [
@@ -86,5 +86,18 @@ describe("physical card ledger", () => {
 
   it("rejects duplicate physical card identities", () => {
     expect(() => createCardLedger([{ id: "same", kind: "enemy" }, { id: "same", kind: "helper" }])).toThrow();
+  });
+
+  it("places a revealed landscape into a newly chosen board slot", () => {
+    const start = createCardLedger(deck, {}, {}, ["land-a", "enemy-a", "helper-a", "egg-a"]);
+    const revealed = revealTopCard(start);
+    expect(revealed.ok).toBe(true);
+    if (!revealed.ok) return;
+    const placed = placeRevealedCardOnBoard(revealed.ledger, "land-a", "new-slot");
+    expect(placed.ok).toBe(true);
+    if (!placed.ok) return;
+    expect(placed.ledger.boardCards["new-slot"]).toBe("land-a");
+    expect(placed.card.zone).toEqual({kind:"board",landscapeId:"new-slot"});
+    expect(assertLedgerIntegrity(placed.ledger)).toBe(true);
   });
 });
