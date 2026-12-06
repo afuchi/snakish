@@ -69,20 +69,18 @@ The following work remains before the prototype can be called rules-accurate:
 1. Transcribe the physical game's complete card set and all six die faces from scans.
 2. Confirm setup, starting-player procedure and starting egg counts against the full rule sheet.
 3. Implement the actual landscape-card movement and board-expansion procedure.
-4. Implement the complete new-card deck and every card effect.
-5. Implement enemy fight/escape rules, including switching approach during the roll sequence.
-6. Implement helper-card use, player-to-player help, distance priority and card ownership.
-7. Implement all special landscapes, Meeme's full effect and egg-substitute landscapes.
-8. Add exact end-of-game handling and score calculation.
-9. Add automated rule tests and compare them against physical play.
-10. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
+4. Transcribe and implement the remaining card effects and all special landscapes, including Meeme and egg-substitute landscapes.
+5. Confirm enemy consequences, helper-card substitution, player-to-player help, distance priority and reward ownership against the printed rules.
+6. Confirm exact end-of-game scoring and any special scoring rules.
+7. Compare every implemented rule against physical play and expand automated tests.
+8. Add CPU opponents, then online multiplayer with authoritative server state and reconnection.
 
 Card transcription uses a typed catalogue with separate schemas for landscapes, enemies, helpers, owl eggs and Kodu. The card library includes a download link for `public/card-catalog-template.json`, containing all 80 physical card IDs. Fill that JSON template from the scans while preserving every ID and type, then pass it through `parseCardCatalogImport` in `src/data/cardCatalogIO.ts`. The importer rejects missing/duplicate/unknown IDs, type substitutions and incomplete verified cards. A card is not playable merely because a placeholder exists: verified cards must pass the catalogue validator, and missing printed details are reported rather than guessed.
 
 
-The Card Library also accepts a completed JSON template for validation. It reports missing or mismatched physical card IDs and incomplete verified entries. A valid import is saved in this browser and applied to the next new game. Verified Kodu and opening-landscape data populate the opening board, including printed names, roads, tasks, points and evil marks. Printed flavour text and local artwork paths are carried into the board UI; place image files in `public/cards/` and use paths such as `/cards/card-01.jpg` in `artAsset`. The current running game is not changed. Enemy and helper card effects still require their dedicated turn-flow integration.
+The Card Library accepts a completed JSON template, validates physical card IDs and required fields, and saves a valid catalogue in this browser for the next new game. Verified Kodu and opening-landscape data populate the opening board. Verified landscapes drawn during Rabamine can be placed in connected empty coordinates. Verified enemy cards use their transcribed fight and escape requirements; verified helpers can replace one selected die with their printed symbol. The current running game is not changed by an import. Remaining special effects still require transcription and implementation.
 
-The card ledger preserves transcribed card fields alongside each physical card identity. Verified opening landscapes are rotated to connect to Kodu. Full landscape placement for cards drawn during Rabamine, enemy resolution and helper use in the main turn reducer remain to be integrated.
+The card ledger preserves transcribed card fields alongside each physical card identity. Verified opening landscapes are rotated to connect to Kodu. Verified landscapes drawn during Rabamine can be placed using reciprocal road connections. Enemy encounters and one-use helper substitution are connected to the main turn reducer, with unverified cards deliberately held for transcription.
 
 The official rule sheet is the source for verified mechanics. The current visible board remains a generic placeholder until the physical card set is scanned and transcribed. Imported verified landscape data drives the opening board and is saved locally for subsequent games.
 
